@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Semente Diária · Um áudio por dia do Caio Calderaro</title>
-<meta name="description" content="Todo dia de manhã, um áudio novo do Caio Calderaro, uma decisão para cumprir e o fechamento à noite. R$ 29,90 por mês.">
-<meta property="og:title" content="Semente Diária · Um áudio por dia do Caio Calderaro">
-<meta property="og:description" content="A semente de manhã, a decisão do dia e o fechamento à noite. R$ 29,90 por mês, cancele quando quiser.">
+<title>Semente Diária · 5 minutos por dia para sair do automático</title>
+<meta name="description" content="Todo dia às 7h, um áudio do Caio Calderaro e uma decisão para cumprir até a noite. 5 minutos por dia para sair do automático. R$ 29,90 por mês.">
+<meta property="og:title" content="Semente Diária · 5 minutos por dia para sair do automático">
+<meta property="og:description" content="Um áudio meu de manhã e uma decisão para cumprir até a noite. R$ 29,90 por mês, cancele quando quiser.">
 <meta property="og:image" content="https://caio-calderaro.github.io/divisor-painel/semente/capa.png">
 <meta name="theme-color" content="#10140f">
 <link rel="icon" href="../icon-192.png">
@@ -60,6 +60,19 @@ section{padding:96px 0;border-top:1px solid var(--line)}
 .txt p+p{margin-top:16px}
 .txt{font-size:19px;color:#d6d4c4}
 .grande{font:800 clamp(30px,4.2vw,46px)/1.05 var(--display);text-transform:uppercase;margin-top:36px}
+
+/* virada */
+.virada h2{margin:16px 0 18px}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:40px}
+.vs div{border:1px solid var(--line);border-radius:22px;padding:26px 24px;background:var(--panel)}
+.vs .com{border-color:rgba(226,171,61,.55);background:linear-gradient(180deg,#1b2218,#141912)}
+.vs h3{font-size:26px;margin-bottom:16px}
+.vs .com h3{color:var(--seed)}
+.vs ul{list-style:none;display:grid;gap:12px}
+.vs li{font-size:17px;padding-left:22px;position:relative;color:#d6d4c4}
+.vs li:before{content:"";position:absolute;left:0;top:11px;width:9px;height:9px;border-radius:50%;background:#5b6553}
+.vs .com li:before{background:var(--seed)}
+@media (max-width:900px){.vs{grid-template-columns:1fr}}
 
 /* historia */
 .hist .wrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:center}
@@ -178,34 +191,61 @@ footer{border-top:1px solid var(--line);padding:30px 0 110px;font-size:13px;colo
 <section class="hero">
   <div class="wrap">
     <div>
-      <span class="eyebrow">Um áudio por dia · Caio Calderaro</span>
-      <h1>Acorde para a vida que você está <span class="gold">deixando passar</span></h1>
-      <p class="lead">Todo dia de manhã chega um áudio novo meu no seu celular. Sobre vida, dinheiro, família, medo e trabalho. E junto vem o resto do dia pronto: <b>uma decisão para cumprir e o fechamento à noite.</b></p>
-      <a class="btn" href="https://pay.hub.la/dlJGWSZBiNS9e2ItqslJ">Quero minha semente de amanhã
+      <span class="eyebrow">Semente Diária · Caio Calderaro</span>
+      <h1>5 minutos por dia para <span class="gold">sair do automático</span></h1>
+      <p class="lead">Todo dia às 7h chega um áudio meu no seu celular. Junto vem <b>uma decisão para você cumprir até a noite.</b> À noite, você fecha o dia e marca se cumpriu. É o empurrão diário que faltava para parar de adiar a sua vida.</p>
+      <a class="btn" href="https://pay.hub.la/dlJGWSZBiNS9e2ItqslJ">Quero sair do automático
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       <p class="nota">R$ 29,90 por mês · cancele quando quiser</p>
     </div>
-    <div class="fone"><img src="img/hoje.jpg" alt="Tela Hoje do app Semente Diária, dia 8, com o áudio Assuma a responsabilidade" width="720" height="1280"></div>
+    <div class="fone"><img src="img/hoje.jpg" alt="Tela Hoje do app Semente Diária com o áudio do dia" width="720" height="1280"></div>
   </div>
 </section>
 
 <!-- DOR -->
 <section class="dor">
   <div class="wrap">
-    <span class="eyebrow">Seja honesto</span>
-    <h2>Você sabe o que precisa mudar. E amanhã acorda igual.</h2>
-    <div class="txt">
-      <p>Não é falta de informação. Você já viu vídeo, já leu livro, já prometeu que segunda começa.</p>
-    </div>
+    <span class="eyebrow">Se você se reconhece aqui</span>
+    <h2>Acorda, trabalha, paga conta, dorme. E repete.</h2>
     <div class="cena">
       <p>O despertador toca e você já acorda cansado.</p>
-      <p>O dia passa no automático: trânsito, trabalho, boleto, celular.</p>
-      <p>De noite bate aquela sensação de que a vida não deveria ser só isso.</p>
-      <p>E no dia seguinte, tudo de novo.</p>
+      <p>O dia passa sozinho: trânsito, trabalho, boleto, celular.</p>
+      <p>Você promete que segunda começa. A segunda chega e vira a próxima.</p>
+      <p>De noite bate aquela sensação: minha vida não deveria ser só isso.</p>
     </div>
     <div class="txt">
-      <p>Ninguém muda num dia de motivação. A gente muda com <b>um pouco todo dia</b>, ouvindo a coisa certa na hora certa e cumprindo uma decisão pequena antes de dormir.</p>
-      <p>É exatamente isso que a Semente Diária faz por você.</p>
+      <p>E o pior é que você sabe o que precisa mudar. Já viu vídeo, já leu livro, já se motivou mil vezes.</p>
+      <p>O problema nunca foi falta de informação. <b>O automático ganha porque ele aparece todo dia. E a sua vontade de mudar aparece uma vez por mês.</b></p>
+    </div>
+    <p class="grande">Para vencer o automático, a mudança também tem que ser <span class="gold">todo dia</span>.</p>
+  </div>
+</section>
+
+<!-- VIRADA -->
+<section class="virada">
+  <div class="wrap">
+    <span class="eyebrow">Por que funciona</span>
+    <h2>Alguém te puxando todo dia</h2>
+    <p class="lead">Motivação dura dois dias. Curso você compra e abandona. Aqui você não precisa lembrar, decidir o que ouvir nem ter força de vontade sobrando. <b>Todo dia eu chego até você.</b></p>
+    <div class="vs">
+      <div>
+        <h3>No automático</h3>
+        <ul>
+          <li>Acorda e a primeira coisa que vê é rede social e notícia ruim</li>
+          <li>Sabe o que precisa fazer, mas deixa para amanhã</li>
+          <li>Se motiva num vídeo e esquece no dia seguinte</li>
+          <li>Termina o dia sem saber se andou para frente</li>
+        </ul>
+      </div>
+      <div class="com">
+        <h3>Com a Semente</h3>
+        <ul>
+          <li>Começa o dia ouvindo a coisa certa, às 7h</li>
+          <li>Tem uma decisão pequena e clara para cumprir hoje</li>
+          <li>Volta no dia seguinte, e no outro, e no outro</li>
+          <li>Fecha a noite vendo no placar o que cumpriu</li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>
@@ -216,16 +256,16 @@ footer{border-top:1px solid var(--line);padding:30px 0 110px;font-size:13px;colo
     <figure class="foto"><img src="img/obra.jpg" alt="Caio Calderaro na época em que trabalhava como engenheiro em obra, com a equipe" width="1152" height="648" loading="lazy"><figcaption>Eu na obra, época de CLT</figcaption></figure>
     <div>
       <span class="eyebrow">Quem fala com você todo dia</span>
-      <h2>Eu também vivi no automático</h2>
+      <h2>Eu vivi no automático numa obra</h2>
       <div class="txt">
-        <p>Engenheiro civil, CLT, ganhando <b>R$ 2.240 por mês</b> na obra. Nome sujo no Serasa por 9 anos. Eu olhava o engenheiro de 45 anos acima de mim e via o meu futuro.</p>
-        <p>Saí com <b>8 mil reais de rescisão</b> e comi pão com margarina semanas seguidas para o dinheiro durar. O que me fez virar não foi um curso. Foi a cabeça. Foi decidir de novo todo dia.</p>
-        <p>Esses áudios são essa conversa. Do jeito que eu falo, sem roteiro, sem papo de guru.</p>
+        <p>Engenheiro civil, CLT, ganhando <b>R$ 2.240 por mês</b>. Nome sujo no Serasa por 9 anos. Eu olhava o engenheiro de 45 anos acima de mim e via o meu futuro. E seguia indo trabalhar todo dia.</p>
+        <p>Saí com <b>8 mil reais de rescisão</b> e comi pão com margarina semanas seguidas para o dinheiro durar. O que me tirou de lá não foi um dia de coragem. Foi decidir de novo, todo santo dia.</p>
+        <p>Esses áudios são essa conversa. Do jeito que eu falo, sem roteiro e sem papo de guru.</p>
       </div>
       <div class="nums">
-        <div><b>7h</b><small>a semente chega no seu celular</small></div>
-        <div><b>1 por dia</b><small>um áudio novo, todo dia</small></div>
-        <div><b>+62 mil</b><small>alunos nos meus treinamentos</small></div>
+        <div><b>7h</b><small>o áudio chega no seu celular</small></div>
+        <div><b>5 min</b><small>o trecho, a decisão e o fechamento</small></div>
+        <div><b>Todo dia</b><small>um áudio novo para você</small></div>
       </div>
     </div>
   </div>
@@ -235,25 +275,25 @@ footer{border-top:1px solid var(--line);padding:30px 0 110px;font-size:13px;colo
 <section class="como">
   <div class="wrap">
     <span class="eyebrow">Como funciona</span>
-    <h2>Três momentos. Todo dia.</h2>
-    <p class="lead">Você não precisa decidir o que ouvir nem montar rotina. Abre o app e o dia já está pronto.</p>
+    <h2>Cinco minutos. Três momentos.</h2>
+    <p class="lead">Você não monta rotina nem escolhe o que ouvir. Abre o app e o dia já está pronto. <b>Cabe no caminho do trabalho.</b></p>
     <div class="passos">
       <div class="passo">
         <span class="h">7h · Semente</span>
         <h3>O áudio do dia</h3>
-        <p>Chega uma notificação e a semente está lá. Ouve inteiro no caminho do trabalho ou, sem tempo, ouve o trecho de 1 minuto que eu separei.</p>
+        <p>Chega a notificação e o áudio está lá. Sem tempo? Ouve o trecho de 1 minuto que eu separei. Com tempo, ouve inteiro.</p>
         <img src="img/hoje.jpg" alt="Áudio do dia no app" loading="lazy" width="720" height="1280">
       </div>
       <div class="passo">
         <span class="h">Durante o dia · Decisão</span>
         <h3>Uma decisão para cumprir</h3>
-        <p>Cada semente vem com uma ação pequena e concreta. Nada de teoria: é para fazer hoje, antes de dormir.</p>
+        <p>Cada áudio vem com uma ação pequena e concreta para fazer hoje. É aqui que a vida sai do automático: no que você faz, não no que você ouve.</p>
         <img src="img/decisao.jpg" alt="Decisão do dia e fechamento no app" loading="lazy" width="720" height="1280">
       </div>
       <div class="passo">
         <span class="h">20h30 · Fechamento</span>
         <h3>Feche o dia</h3>
-        <p>À noite você marca se cumpriu, responde uma pergunta e anota no seu Diário da Mudança. O placar mostra sua sequência.</p>
+        <p>À noite você marca se cumpriu e responde uma pergunta. O placar mostra sua sequência, e ninguém gosta de quebrar a sequência.</p>
         <img src="img/placar.jpg" alt="Placar com os dias cumpridos e o diário" loading="lazy" width="720" height="1280">
       </div>
     </div>
@@ -283,9 +323,9 @@ footer{border-top:1px solid var(--line);padding:30px 0 110px;font-size:13px;colo
     <div class="caixa">
       <img class="logo" src="img/logo.png" alt="Logo Semente Diária" width="96" height="96">
       <span class="eyebrow">Assinatura mensal</span>
-      <h2>Tudo o que você recebe</h2>
+      <h2>Sua saída do automático</h2>
       <ul class="lista">
-        <li>Um áudio novo meu todos os dias, com o trecho de 1 minuto para o dia corrido</li>
+        <li>Um áudio meu todo dia às 7h, com o trecho de 1 minuto para o dia corrido</li>
         <li>A Decisão do dia e o Fechamento à noite</li>
         <li>Placar com sua sequência e o Diário da Mudança</li>
         <li>Botão Preciso ouvir, com 14 momentos para o dia difícil</li>
@@ -293,7 +333,7 @@ footer{border-top:1px solid var(--line);padding:30px 0 110px;font-size:13px;colo
       </ul>
       <div class="preco">R$ 29,90<small> /mês</small></div>
       <p class="porDia">Menos de R$ 1 por dia · Cartão, Pix, Apple Pay e Google Pay</p>
-      <a class="btn" href="https://pay.hub.la/dlJGWSZBiNS9e2ItqslJ">Quero começar agora
+      <a class="btn" href="https://pay.hub.la/dlJGWSZBiNS9e2ItqslJ">Começar amanhã às 7h
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       <p class="nota">Sem fidelidade. Cancele quando quiser, direto na Hubla.</p>
     </div>
@@ -319,10 +359,11 @@ footer{border-top:1px solid var(--line);padding:30px 0 110px;font-size:13px;colo
   <div class="wrap">
     <span class="eyebrow">Dúvidas</span>
     <h2>Perguntas frequentes</h2>
+    <details><summary>Eu já vejo seus stories de graça. Por que assinar?</summary><p>Stories é para todo mundo, some em 24 horas e muda de assunto todo dia. Aqui é outra coisa: uma sequência pensada dia após dia, com a decisão para cumprir, o fechamento à noite e o placar mostrando se você está andando. Os stories te inspiram. A Semente te faz agir.</p></details>
     <details><summary>Preciso baixar alguma coisa na App Store ou na Play Store?</summary><p>Não. O app abre pelo navegador do celular e você adiciona à tela de início com dois toques. Ele fica com ícone, abre em tela cheia e manda notificação, igual a um app normal.</p></details>
     <details><summary>Funciona no iPhone e no Android?</summary><p>Sim, nos dois. No computador também funciona.</p></details>
-    <details><summary>Quanto tempo eu preciso por dia?</summary><p>Os áudios têm uns 10 minutos em média, alguns passam de 20. Se o dia estiver corrido, ouça só o trecho de 1 minuto que eu separei. A decisão do dia é uma ação pequena, que cabe em qualquer rotina.</p></details>
-    <details><summary>Isso é sobre ganhar dinheiro na internet ou vender em dólar?</summary><p>Não. Aqui não tem método de venda. A Semente Diária é sobre cabeça: disciplina, medo, crenças, propósito, dinheiro e paz. É a base que vem antes de qualquer resultado.</p></details>
+    <details><summary>Quanto tempo eu preciso por dia?</summary><p>Uns 5 minutos: o trecho de 1 minuto, a decisão do dia e o fechamento à noite. Se quiser ouvir o áudio inteiro, ele tem uns 10 minutos em média e dá para ouvir no caminho do trabalho.</p></details>
+    <details><summary>Isso é sobre ganhar dinheiro na internet ou vender em dólar?</summary><p>Não. Aqui não tem método de venda. A Semente Diária é para tirar a sua vida do automático: disciplina, medo, crenças, propósito, dinheiro, família e paz. É a base que vem antes de qualquer resultado.</p></details>
     <details><summary>E se eu perder um dia?</summary><p>Nada se perde. Os dias anteriores ficam liberados e você pode ouvir quando quiser. O placar só mostra a verdade: o que você cumpriu e o que não cumpriu.</p></details>
     <details><summary>Entrei hoje. Por onde eu começo?</summary><p>Pelo dia 1. Cada pessoa começa no próprio dia 1, no dia em que assina, e a cada virada de dia chega uma semente nova.</p></details>
     <details><summary>Como eu cancelo?</summary><p>Quando quiser, pela sua conta na Hubla. Sem multa e sem fidelidade.</p></details>
@@ -334,10 +375,10 @@ footer{border-top:1px solid var(--line);padding:30px 0 110px;font-size:13px;colo
 <section class="final">
   <div class="wrap">
     <span class="eyebrow">Amanhã às 7h</span>
-    <h2>Sua primeira semente pode chegar <span class="gold">amanhã cedo</span></h2>
-    <p class="lead">Um áudio, uma decisão, um fechamento. Todo dia. É assim que a vida muda: no pequeno que ninguém vê.</p>
+    <h2>Amanhã você pode acordar <span class="gold">diferente</span></h2>
+    <p class="lead">Ou pode acordar igual a hoje. A vida não muda num dia de motivação. Muda no pequeno, todo dia, que ninguém vê.</p>
     <div class="amostra">
-      <div class="topo"><span>Ouça uma semente</span><span>Dia 8</span></div>
+      <div class="topo"><span>Ouça um pedaço</span><span>Dia 8</span></div>
       <h3>Assuma a responsabilidade</h3>
       <div class="pl">
         <button class="play" id="play" aria-label="Tocar amostra"><svg id="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></button>
