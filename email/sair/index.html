@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Descadastrar e-mails</title>
+<style>
+  :root { --bg:#f6f5f2; --card:#fff; --txt:#1d1d1b; --mut:#6b6b66; --btn:#1d1d1b; --btntxt:#fff; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141413; --card:#1f1f1d; --txt:#f2f1ec; --mut:#a3a29c; --btn:#f2f1ec; --btntxt:#141413; } }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; padding:16px;
+         background:var(--bg); color:var(--txt); font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  main { background:var(--card); max-width:440px; width:100%; padding:32px 28px; border-radius:16px; text-align:center;
+         box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  h1 { font-size:22px; margin:0 0 8px; }
+  p { color:var(--mut); margin:0 0 24px; }
+  button { background:var(--btn); color:var(--btntxt); border:0; border-radius:10px; padding:14px 22px;
+           font:600 16px system-ui,sans-serif; cursor:pointer; width:100%; }
+  button[disabled] { opacity:.6; cursor:default; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="t">Parar de receber e-mails?</h1>
+  <p id="d">Você não vai mais receber nossos e-mails neste endereço.</p>
+  <button id="b">Sim, quero descadastrar</button>
+</main>
+<script>
+  // Preencher com a URL do projeto Supabase depois do deploy.
+  const TRACK = "https://SEU-PROJETO.supabase.co/functions/v1/track";
+  const q = new URLSearchParams(location.search);
+  const m = q.get("m"), s = q.get("s");
+  const t = document.getElementById("t"), d = document.getElementById("d"), b = document.getElementById("b");
+  const fim = (titulo, texto) => { t.textContent = titulo; d.textContent = texto; b.remove(); };
+  if (!m || !s) fim("Link incompleto", "Abra o link de descadastro direto do e-mail que você recebeu.");
+  b && b.addEventListener("click", async () => {
+    b.disabled = true; b.textContent = "Um instante…";
+    try {
+      const r = await fetch(`${TRACK}/u?m=${encodeURIComponent(m)}&s=${encodeURIComponent(s)}`, { method: "POST" });
+      if (!r.ok) throw 0;
+      fim("Pronto, você foi descadastrado", "Não vamos mais enviar e-mails para este endereço.");
+    } catch {
+      b.disabled = false; b.textContent = "Tentar de novo";
+      d.textContent = "Não deu certo agora. Tente de novo em alguns segundos.";
+    }
+  });
+</script>
+</body>
+</html>
