@@ -26,11 +26,39 @@ def kv(t):
     return d
 
 def num(s):
-    s = re.sub(r'[^\d,.-]', '', s or '')
-    if not s: return None
-    s = s.replace('.', '').replace(',', '.')
-    try: return float(s)
-    except: return None
+    """Primeiro número do texto, no formato brasileiro ("1.096,39", "79 mil", "1,2 mi")."""
+    m = re.search(r'-?\d[\d.]*(?:,\d+)?', s or '')
+    if not m: return None
+    try: v = float(m.group(0).replace('.', '').replace(',', '.'))
+    except ValueError: return None
+    tail = (s or '')[m.end():].strip().lower()
+    if tail.startswith('mil'): v *= 1000
+    elif re.match(r'mi\b|milh', tail): v *= 1000000
+    return v
+
+def brl(s):
+    """Valor em reais dentro do texto, ex.: "US$ 55,00 (R$ 317,38)" -> 317.38."""
+    m = re.search(r'R\$\s*([\d.]+(?:,\d+)?)', s or '')
+    return num(m.group(1)) if m else None
+
+def kvi(k, *names):
+    """Busca numa tabela chave/valor sem diferenciar maiúsculas (o time alterna "Nome do Produto"/"Nome do produto")."""
+    low = {a.lower(): v for a, v in k.items()}
+    for n in names:
+        if n.lower() in low: return low[n.lower()]
+    return None
+
+# títulos das seções de cada produto (em tabela com emoji ou em parágrafo "1. Identificação")
+SECTIONS = (('IDENTIFICA', 'IDENTIFICA'), ('TRÁFEGO', 'traffic'), ('TRAFEGO', 'traffic'), ('PALAVRA', 'kw'),
+            ('CAMPANHA', 'CAMPANHA'), ('AFILIA', 'AFILIA'), ('CONCORR', 'comp'),
+            ('GOOGLE TRENDS', 'trends_img'), ('HISTÓRICO DE BUSCA', 'trends_img'), ('HISTORICO DE BUSCA', 'trends_img'))
+
+def section_of(t):
+    t = re.sub(r'^[^\wÀ-ÿ]*(\d+\.)?\s*', '', t).upper()
+    if len(t) > 40: return None
+    for key, sec in SECTIONS:
+        if t.startswith(key): return sec
+    return None
 
 def _image(d, par):
     """Imagem embutida num parágrafo (ex.: gráfico do Google Trends) como data URI, já comprimida."""
@@ -67,6 +95,7 @@ def parse(path):
     m = re.search(r'(\d{2})(\d{2})(\d{4})', fname)
     cur = None
     category = None  # parte do relatório (E-commerce, Nutra...), quando o Word divide os produtos
+    last_metric = None  # métrica de tráfego cuja observação vem no parágrafo seguinte
     pending = None  # formato novo: título da seção numa tabela e os dados na tabela seguinte
     for b in iter_blocks(d):
         if isinstance(b, Paragraph):
@@ -76,11 +105,24 @@ def parse(path):
             tx = b.text.strip()
             m2 = re.search(r'(\d{2}/\d{2}/\d{4})', tx)
             if m2 and not report["date"]: report["date"] = m2.group(1)
+            mr = re.search(r'(?:D[óo]lar[^:]*:|US\$\s*1\s*=)\s*R\$\s*([\d.,]+)', tx, re.I)
+            if mr and not report.get('usd_brl'): report['usd_brl'] = num(mr.group(1))
             # divisão do relatório em partes, ex.: "PARTE 1 — E-COMMERCE (10 produtos)"
-            mp = re.fullmatch(r'PARTE\s+\d+\s*[—–:-]\s*(.+?)(?:\s*\(\d+\s*produtos?\))?', tx, re.I)
+            mp = re.fullmatch(r'PARTE\s+\d+\s*[—–:·.-]\s*(?:Produtos\s+)?(.+?)(?:\s*\(\d+\s*produtos?\))?', tx, re.I)
             if mp:
                 category = mp.group(1).strip().lower().capitalize(); cur = None; pending = None
                 continue
+            if cur is not None:
+                sec = section_of(tx)
+                if sec and re.match(r'^\W*\d+\.\s', tx):
+                    # formato de 11/12: o título da seção é um parágrafo ("2. Tráfego"), não uma tabela
+                    pending = sec; last_metric = None; continue
+                if tx and pending == 'AFILIA' and not re.match(r'^\d+\.\s', tx):
+                    cur['aff_process'] = tx; continue
+                if tx and last_metric is not None and not re.match(r'^\d+\.\s', tx):
+                    # observação do gráfico logo abaixo da tabela
+                    if not last_metric.get('note'): last_metric['note'] = tx
+                    last_metric = None; continue
             m3 = re.fullmatch(r'-{2,}\s*(.+?)\s*-{2,}', tx)
             m4 = re.fullmatch(r'\d{1,2}\.\s+(.+?)', tx) if not m3 else None
             if m3 or m4:
@@ -98,38 +140,41 @@ def parse(path):
             # aviso "🔒 PRODUTO OCULTO — Afiliação somente via..." (não confundir com a seção AFILIAÇÃO)
             cur['hidden'] = True; continue
         if len(r) == 1 and len(r[0]) == 1:
-            for key, sec in (('IDENTIFICA', 'IDENTIFICA'), ('TRÁFEGO', 'traffic'), ('TRAFEGO', 'traffic'),
-                             ('PALAVRA', 'kw'), ('CAMPANHA', 'CAMPANHA'), ('AFILIA', 'AFILIA')):
-                if key in head and 'GOOGLE TRENDS' not in head:
-                    pending = sec; break
-            else:
-                if 'PRODUTO OCULTO' in head: cur['hidden'] = True
-                elif 'GOOGLE TRENDS' in head: pending = 'trends_img'
+            sec = section_of(r[0][0])
+            if sec:
+                pending = sec; last_metric = None
+                if sec == 'trends_img' and 'HIST' in head: cur['trends_label'] = 'Histórico de buscas · 12 meses'
+            elif 'PRODUTO OCULTO' in head: cur['hidden'] = True
             continue
         if 'GOOGLE TRENDS' in head and len(r) == 1:
             pending = 'trends_img'; continue
-        if pending == 'traffic' and r and r[0] and r[0][0].lower().startswith('volume'):
-            # formato de 09/10: uma tabela por métrica (rótulo + meses / "Volume" / "Observação: ...")
+        if pending == 'traffic' and r and r[0] and re.match(r'volume|buscas|acessos|interesse', r[0][0].lower()):
+            # uma tabela por métrica (rótulo + meses / "Volume" ou "Buscas" / "Observação: ...")
             lab = r[0][0].lower(); key = 'trends' if 'trends' in lab else 'searches' if 'busca' in lab else 'visits' if 'acesso' in lab else None
-            vrow = next((x for x in r[1:] if x and x[0].strip().lower() == 'volume'), None)
+            vrow = next((x for x in r[1:] if x and x[0].strip().lower() == 'volume'), None) or \
+                   next((x for x in r[1:] if x and x[0] and not x[0].lower().startswith('observa')), None)
             nrow = next((x for x in r[1:] if x and x[0].lower().startswith('observa')), None)
             if key and vrow:
                 months = r[0][1:4]
-                note = re.sub(r'^observa[çc][ãa]o:\s*', '', nrow[0], flags=re.I) if nrow else ''
+                note = ''
+                if nrow:  # "Observação: texto" na 1ª coluna, ou "Observações | texto"
+                    note = nrow[1] if len(nrow) > 1 and nrow[1] else re.sub(r'^observa[çc][õoãa]+e?s?:?\s*', '', nrow[0], flags=re.I)
                 cur[key] = {"values": [num(v) for v in vrow[1:4]], "note": note, "months": months}
-                cur.setdefault('months', months)
+                cur.setdefault('months', months); last_metric = cur[key]
             continue  # a próxima tabela pode ser a outra métrica
         if pending == 'traffic' and head.startswith('MÉTRICA'): head = 'TRÁFEGO'
         elif pending == 'kw' and head.startswith('PALAVRA'): head = 'PALAVRA'
         elif pending in ('IDENTIFICA', 'CAMPANHA', 'AFILIA'): head = pending
+        elif pending == 'comp': head = 'CONCORR'
         pending = None
         if 'PRODUTO OCULTO' in head:
             cur['hidden'] = True
         elif 'IDENTIFICA' in head:
             k = kv(b)
-            cur.update(platform=k.get('Plataforma'), name=k.get('Nome do Produto', cur['name']),
-                       site=k.get('Site Produtor'), country=k.get('País'),
-                       commission_usd=num(k.get('Comissão')), commission_raw=k.get('Comissão'))
+            com = kvi(k, 'Comissão')
+            cur.update(platform=kvi(k, 'Plataforma'), name=kvi(k, 'Nome do Produto') or cur['name'],
+                       site=kvi(k, 'Site Produtor'), country=kvi(k, 'País'),
+                       commission_usd=num(com), commission_brl=brl(com), commission_raw=com)
             if k.get('Afiliação'): cur.setdefault('aff_process', k.get('Afiliação'))
         elif 'TRÁFEGO' in head or 'TRAFEGO' in head:
             hdr = next((x for x in r if x and x[0].lower().startswith('métrica')), None)
@@ -141,16 +186,19 @@ def parse(path):
                 if key: cur[key] = {"values": [num(v) for v in x[1:4]], "note": x[4], "months": months}
         elif 'PALAVRA' in head:
             k = kv(b)
-            if k.get('Palavra-chave') and k.get('Palavra-chave') != 'Tipo de Correspondência':
+            if k.get('Palavra-chave') and k.get('Palavra-chave') not in ('Tipo de Correspondência', 'Correspondência'):
                 # formato chave/valor: "Palavra-chave | termo" e "Tipo de Correspondência | EXATA"
-                cur['keywords'] = [{"term": k['Palavra-chave'], "match": k.get('Tipo de Correspondência', '')}]
+                cur['keywords'] = [{"term": k['Palavra-chave'], "match": kvi(k, 'Tipo de Correspondência', 'Correspondência') or ''}]
             else:
                 # formato lista: cabeçalho "Palavra-chave | Tipo de Correspondência" e uma linha por termo
                 kws = [x for x in r if len(x) >= 2 and x[0] and 'PALAVRA' not in x[0].upper() and 'TIPO DE CORRESP' not in x[1].upper()]
                 cur['keywords'] = [{"term": x[0], "match": x[1]} for x in kws]
         elif 'CAMPANHA' in head:
-            k = kv(b); cur['cpa'] = k.get('Estratégia CPA'); cur['stop'] = k.get('STOP')
+            k = kv(b); cur['cpa'] = kvi(k, 'Estratégia CPA'); cur['stop'] = kvi(k, 'STOP')
             cur['campaign_extra'] = [[a, v] for a, v in k.items() if a not in ('Estratégia CPA', 'STOP') and 'CAMPANHA' not in a.upper()]
+        elif 'CONCORR' in head:
+            # campo "Concorrência": anunciantes EUA/Europa (espião de leilão) e nível no Planejador do Google
+            cur['competition'] = [[a, v] for a, v in kv(b).items() if 'CONCORR' not in a.upper()]
         elif 'AFILIA' in head:
             k = kv(b); cur['aff_platform'] = k.get('Plataforma'); cur['aff_process'] = k.get('Processo') or cur.get('aff_process')
             cur['aff_link'] = k.get('Link do Site')
