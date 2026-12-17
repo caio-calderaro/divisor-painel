@@ -1,0 +1,100 @@
+{
+  "slug": "protoflow",
+  "produto": "Protoflow",
+  "plataforma": "ClickBank",
+  "site_oficial": "https://protoflow.net/welcome/",
+  "pagina_afiliados": "https://protoflow.net/affiliates/",
+  "verificado_em": "2026-12-17",
+  "link_afiliado": "https://hop.clickbank.net/?affiliate=jcgringa00&vendor=protoflow",
+  "regras_produtor": {
+    "brand_bidding_google": true,
+    "nome_em_anuncio_ppc": true,
+    "landing_page_propria": "permitida, desde que seja página de REVIEW (palavra REVIEW no título, na URL e nas imagens de capa) e diga que recebe comissão",
+    "depoimentos": false,
+    "observacao": "Libera Google Ads e bidding em 'Protoflow'. Proíbe: depoimentos e fotos antes/depois, imagens/vídeos que não são seus (exceto o pacote de imagens do produto liberado na página de afiliados), 'scam'/'fraud' junto da marca, bônus próprios do afiliado (NO BONUSING), se passar pelo dono, link direto para o carrinho. Contato: affiliates@mediapulseltd.com"
+  },
+  "site": {
+    "nome": "Prostate Support Review",
+    "dominio_sugerido": "prostate-support-review.pages.dev",
+    "idioma": "en",
+    "cor_principal": "#1f4e79",
+    "cor_destaque": "#f5a623"
+  },
+  "imagens_base": "https://protoflow.net/includes/img/",
+  "imagens": {
+    "hero": "item3.png",
+    "pack_1": "item1-new.png",
+    "pack_2": "item2.png",
+    "pack_3": "item3.png",
+    "inside": "protoflow-ingredients.png",
+    "bonus_1": "mockup-supercharge.jpg",
+    "bonus_2": "mockup-biohack.jpg",
+    "bonus_3": "mockup-turbocharge.jpg",
+    "bonus_4": "mockup-detox.jpg"
+  },
+  "headline": "Protoflow Review: A Daily Prostate Support Formula With 8 Plant Ingredients",
+  "subheadline": "An independent review of Protoflow: what it is, what is inside, what each package costs on the official website, and how the 60-day money-back guarantee works.",
+  "o_que_e": [
+    "Protoflow is a dietary supplement for men that is designed to support the normal functions of the prostate, bladder and reproductive system.",
+    "According to the manufacturer, the formula combines 8 plant ingredients, including saw palmetto, Chinese ginseng and hawthorn berries, and is non-GMO, vegan and gluten-free.",
+    "Protoflow is a supplement, not a medicine. It does not replace your doctor. If you have urinary symptoms, talk to a health professional."
+  ],
+  "pesquisa": {
+    "texto": "Saw palmetto, one of the ingredients in Protoflow, is one of the most studied plants for men's prostate wellness. The U.S. National Center for Complementary and Integrative Health has a public page that summarizes what research has found so far, including mixed results.",
+    "fonte_nome": "NCCIH (NIH): Saw Palmetto",
+    "fonte_url": "https://www.nccih.nih.gov/health/saw-palmetto"
+  },
+  "ingredientes": [
+    {"nome": "Saw Palmetto", "desc": "A palm berry traditionally used for men's prostate wellness."},
+    {"nome": "Chinese Ginseng", "desc": "A root traditionally used to support energy and vitality."},
+    {"nome": "Hawthorn Berries", "desc": "Berries traditionally used to support healthy circulation."},
+    {"nome": "Cayenne Pepper", "desc": "A spice that contains capsaicin."},
+    {"nome": "Damiana", "desc": "A shrub traditionally used in men's wellness formulas."},
+    {"nome": "Muira Puama", "desc": "An Amazonian plant traditionally used for male vitality."},
+    {"nome": "Epimedium Sagittatum", "desc": "A traditional herb used in men's wellness formulas."},
+    {"nome": "Catuaba", "desc": "A Brazilian bark traditionally used to support energy."}
+  ],
+  "selos": [
+    "8 plant ingredients",
+    "Non-GMO",
+    "Vegan",
+    "Gluten free",
+    "No chemical coating or non-essential fillers",
+    "Made in an FDA registered facility"
+  ],
+  "como_usar": "Follow the directions on the label, as recommended by the manufacturer.",
+  "moeda": "$",
+  "pacotes": [
+    {"nome": "Basic", "frascos": "2 Bottles", "dias": "60-day supply", "preco_frasco": 79, "total": 158, "frete": "+ small shipping fee", "imagem": "pack_1", "destaque": false, "bonus": false},
+    {"nome": "Most Popular", "frascos": "3 Bottles", "dias": "90-day supply", "preco_frasco": 59, "total": 177, "frete": "Free US shipping + 4 bonuses", "imagem": "pack_2", "destaque": false, "bonus": true},
+    {"nome": "Best Value", "frascos": "6 Bottles", "dias": "180-day supply", "preco_frasco": 49, "total": 294, "frete": "Free US shipping + 4 bonuses", "imagem": "pack_3", "destaque": true, "bonus": true}
+  ],
+  "nota_preco": "Prices as listed on the official Protoflow website on December 17, 2026. Shipping fees apply outside the US.",
+  "bonus": [
+    {"titulo": "Supercharge Your Body", "desc": "A digital guide on daily habits for a healthy immune system.", "imagem": "bonus_1"},
+    {"titulo": "Biohacking Secrets", "desc": "A digital guide on simple routines for energy and focus.", "imagem": "bonus_2"},
+    {"titulo": "10 Ways To Turbocharge Your Testosterone", "desc": "A digital guide on lifestyle habits for men over 40.", "imagem": "bonus_3"},
+    {"titulo": "1-Day Detox Guide", "desc": "A digital guide with a one-day eating plan.", "imagem": "bonus_4"}
+  ],
+  "bonus_regra": "The official website includes these 4 digital bonuses with the 3-bottle and 6-bottle packages.",
+  "garantia_dias": 60,
+  "garantia_texto": "Every order on the official website is covered by a 60-day money-back guarantee. If you are not satisfied, contact the official support within 60 days and ship the bottles back to the address in the official refund policy to get a refund, according to the official terms.",
+  "urgencia": [
+    "The free bonuses come only with the 3-bottle and 6-bottle packages on the official website.",
+    "Prices and bonuses are set by the manufacturer and can change at any time. Check today's price before you order.",
+    "The guarantee only covers orders placed on the official website. Copies sold on marketplaces are not covered."
+  ],
+  "faq": [
+    {"q": "Is Protoflow a medicine?", "a": "No. Protoflow is a dietary supplement. It is not intended to diagnose, treat, cure or prevent any disease. Talk to your doctor about any urinary or prostate symptoms."},
+    {"q": "How do I take it?", "a": "Follow the directions on the label, as recommended by the manufacturer."},
+    {"q": "Are there side effects?", "a": "If you are taking medication or have a medical condition, talk to your doctor before using any supplement."},
+    {"q": "How does the 60-day guarantee work?", "a": "You have 60 days to ask for a refund through the official support. You ship the bottles back to the address listed in the official refund policy."},
+    {"q": "Is it a subscription?", "a": "No. The official website says it is a one-time payment with no future payments."},
+    {"q": "How long does shipping take?", "a": "The manufacturer says orders ship within 24 hours on working days, and US customers usually receive them in 5 to 10 days, with a tracking number by email."},
+    {"q": "How will the charge appear on my statement?", "a": "Orders are processed by ClickBank, the official retailer. The charge appears as CLKBANK*."},
+    {"q": "Where should I buy it?", "a": "Only on the official website, through the button on this page. That is the only way to get the official price, the bonuses and the guarantee."}
+  ],
+  "suporte_produto": "mailto:support@protoflow.net",
+  "suporte_pedido": "https://www.clkbank.com/",
+  "contato_email": "caioalberto10k@gmail.com"
+}
