@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Comunidade Caio Calderaro</title>
+<meta name="theme-color" content="#0F6E45">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Caio Calderaro">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5F6F2;--card:#FFFFFF;--ink:#111814;--muted:#5A655E;--soft:#45504A;--line:#E3E6E0;--line2:#CDD3CC;--green:#0F6E45;--green2:#0A5233;--mint:#E6F2EC;--mint2:#B9DCC9;--red:#9A2B1C}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--green)}
+button{font-family:inherit}
+.wrap{max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.gk{font-family:'Space Grotesk',sans-serif}
+.top{padding:calc(20px + env(safe-area-inset-top)) 20px 12px;display:flex;align-items:center;gap:12px;position:sticky;top:0;background:var(--bg);z-index:5}
+.top .k{font-size:12px;color:var(--muted)}
+.top h1{margin:2px 0 0;font-family:'Space Grotesk',sans-serif;font-size:24px;line-height:1.1}
+.top .s{font-size:13px;color:var(--muted);margin-top:2px}
+.logo{width:44px;height:44px;border-radius:13px;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:17px;flex:none}
+.iconbtn{margin-left:auto;width:42px;height:42px;border-radius:12px;border:1px solid var(--line2);background:var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink);text-decoration:none;flex:none}
+main{flex:1;padding:4px 16px 110px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:0 16px 8px;scrollbar-width:none}
+.chip{border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px}
+.t-aviso{background:#F7EFD9;color:#7A5810}.t-audio{background:var(--mint);color:var(--green2)}.t-live{background:#FBE4E0;color:var(--red)}.t-material{background:#E8EAF6;color:#283593}.t-gratis{background:var(--mint);color:var(--green2)}
+.meta{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.post h2{margin:10px 0 6px;font-size:17px;line-height:1.3;font-family:'Space Grotesk',sans-serif}
+.post p{margin:0;font-size:15px;line-height:1.5;color:var(--soft);white-space:pre-wrap;word-wrap:break-word}
+.post img{width:100%;border-radius:12px;margin-top:10px;display:block}
+.post audio{width:100%;margin-top:12px}
+.acts{display:flex;gap:6px;margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+.act{border:0;background:none;color:var(--muted);font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;cursor:pointer;text-decoration:none}
+.act.on{color:var(--green)}
+.btn{height:50px;border:0;border-radius:12px;background:var(--green);color:#fff;font-size:16px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;width:100%}
+.btn:disabled{opacity:.6}
+.btn.ghost{background:var(--card);color:var(--green);border:1px solid var(--line2)}
+.btn.dark{background:var(--ink)}
+label.l{font-size:14px;font-weight:600;display:block;margin:0 0 6px}
+input.f,textarea.f,select.f{width:100%;min-height:50px;border:1px solid var(--line2);border-radius:12px;padding:12px 14px;font-size:16px;font-family:inherit;background:var(--card);color:var(--ink)}
+textarea.f{resize:vertical}
+input.f:focus,textarea.f:focus,select.f:focus{outline:2px solid var(--green);outline-offset:1px}
+.form{display:flex;flex-direction:column;gap:12px}
+.msg{font-size:14px;line-height:1.45;padding:10px 12px;border-radius:10px}
+.msg.err{background:#FBE4E0;color:var(--red)}.msg.ok{background:var(--mint);color:#0A4F31}
+.small{font-size:13px;line-height:1.5;color:var(--muted)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:10}
+nav.tabs .in{display:flex;max-width:520px;width:100%}
+nav.tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0 12px;font-size:12px;font-weight:600;color:var(--muted);text-decoration:none}
+nav.tabs a.on{color:var(--green)}
+.comm{display:flex;gap:14px;align-items:center;text-align:left;width:100%;cursor:pointer;font:inherit;color:inherit}
+.comm .av{width:52px;height:52px;border-radius:14px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;flex:none}
+.comm b{font-size:16px;display:block}.comm span{font-size:13px;color:var(--muted)}
+.pill{display:inline-block;margin-top:6px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px}
+.pill.ok{background:var(--mint);color:var(--green2)}.pill.no{background:#EFEFEA;color:var(--muted)}.pill.cpf{background:#F7EFD9;color:#7A5810}
+.subtabs{display:flex;border-bottom:1px solid var(--line);margin:0 16px}
+.subtabs button{flex:1;border:0;background:none;padding:12px 0;font-size:15px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;cursor:pointer}
+.subtabs button.on{color:var(--green);border-color:var(--green)}
+.chat{display:flex;flex-direction:column;gap:10px;padding:12px 16px 150px}
+.bub{max-width:84%;display:flex;flex-direction:column;gap:3px}
+.bub .who{font-size:12px;color:var(--muted);font-weight:600;display:flex;gap:6px;align-items:center}
+.bub .tx{padding:10px 13px;border-radius:14px;font-size:15px;line-height:1.45;border:1px solid var(--line);background:var(--card);white-space:pre-wrap;word-wrap:break-word}
+.bub.me{align-self:flex-end}.bub.me .who{justify-content:flex-end}.bub.me .tx{background:var(--green);color:#fff;border-color:var(--green)}
+.bub.caio .tx{background:var(--mint);border-color:var(--mint2)}
+.bub .del{font-size:12px;color:var(--muted);background:none;border:0;cursor:pointer;padding:0;align-self:flex-start}
+.bub.me .del{align-self:flex-end}
+.caiotag{background:var(--green);color:#fff;border-radius:999px;padding:1px 7px;font-size:10px}
+.composer{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:9;background:var(--bg);border-top:1px solid var(--line)}
+.composer form{display:flex;gap:8px;padding:10px 16px;max-width:520px;width:100%}
+.composer input{flex:1;min-height:46px}
+.composer button{width:46px;height:46px;border-radius:12px;border:0;background:var(--green);color:#fff;cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center}
+.empty{text-align:center;color:var(--muted);font-size:14px;padding:28px 12px;line-height:1.5}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.calc label{font-size:12px;font-weight:600;color:var(--soft);display:block;margin-bottom:4px}
+.res{margin-top:14px;background:var(--ink);color:#fff;border-radius:14px;padding:16px}
+.res .v{font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:700;display:block;margin:4px 0}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.check{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--green)}
+.banner{background:var(--ink);color:#fff;border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center}
+.banner p{margin:0;font-size:14px;line-height:1.4;flex:1}
+.banner button{background:#fff;color:var(--ink);border:0;border-radius:10px;padding:9px 12px;font-weight:600;cursor:pointer;flex:none}
+.loading{padding:40px;text-align:center;color:var(--muted)}
+.comment{padding:10px 0;border-top:1px solid var(--line)}
+.comment:first-child{border-top:0}
+.comment b{font-size:13px}.comment p{margin:3px 0 0;font-size:15px;line-height:1.45;white-space:pre-wrap}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:50;max-width:90%}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="loading">Carregando…</div></div>
+<script src="vendor/supabase.js"></script>
+<script>
+const SUPA_URL = 'https://xokoveceyyokqdyknagn.supabase.co';
+const SUPA_KEY = 'sb_publishable_lJeBkqPegtTXHK3YL41fcw_8adFvYk-';
+const SUPORTE = 'https://wa.me/5548988505149';
+const HUBFI_URL = 'https://hubfie.com/hub';
+const sb = supabase.createClient(SUPA_URL, SUPA_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+
+const $app = document.getElementById('app');
+const S = { user: null, profile: null, admin: false, comms: null, filter: 'tudo', chatSub: null, liked: {}, calc: { com: '60', qtd: '2', cpa: '35', cambio: '5.40' } };
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const linkify = (s) => esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+function quando(d) {
+  const t = new Date(d), diff = (Date.now() - t) / 1000;
+  if (diff < 60) return 'agora';
+  if (diff < 3600) return Math.floor(diff / 60) + ' min';
+  if (diff < 86400) return Math.floor(diff / 3600) + ' h';
+  const dias = Math.floor(diff / 86400);
+  if (dias === 1) return 'ontem';
+  if (dias < 7) return dias + ' dias';
+  return t.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+}
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+const KIND = { aviso: 'Aviso', audio: 'Áudio', live: 'Live', material: 'Material', gratis: 'Grátis' };
+const ico = {
+  bell: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
+  plus: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+  send: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>',
+  heart: (on) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>`,
+  chat: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+  out: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>',
+  canal: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-8v18L3 13z"/><path d="M7 12v6a2 2 0 0 0 4 0v-5"/></svg>',
+  comm: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>',
+  gift: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>'
+};
+
+function tabs(cur) {
+  return `<nav class="tabs"><div class="in">
+    <a href="#/canal" class="${cur === 'canal' ? 'on' : ''}">${ico.canal}Canal do Caio</a>
+    <a href="#/comunidades" class="${cur === 'comunidades' ? 'on' : ''}">${ico.comm}Comunidades</a>
+    <a href="#/gratis" class="${cur === 'gratis' ? 'on' : ''}">${ico.gift}Grátis</a>
+  </div></nav>`;
+}
+function stopChat() { if (S.chatSub) { sb.removeChannel(S.chatSub); S.chatSub = null; } }
+
+// ---------- ENTRAR ----------
+function telaEntrar(modo = 'entrar', aviso = '') {
+  stopChat();
+  const criar = modo === 'criar', nova = modo === 'nova';
+  $app.innerHTML = `
+  <div style="padding:calc(56px + env(safe-area-inset-top)) 24px 32px;display:flex;flex-direction:column;flex:1">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="logo" style="width:52px;height:52px;border-radius:16px;font-size:20px">CC</div>
+      <div><div class="small" style="margin:0">Comunidade</div><div class="gk" style="font-weight:700;font-size:18px">Caio Calderaro</div></div>
+    </div>
+    <h1 class="gk" style="margin:44px 0 0;font-size:32px;line-height:1.12;letter-spacing:-.5px">${nova ? 'Criar uma senha nova' : 'Aqui é onde eu falo com você.'}</h1>
+    <p style="margin:12px 0 0;font-size:16px;line-height:1.5;color:var(--soft)">${nova ? 'Confirme com o CPF que você usou na compra.' : 'Aviso, áudio e live saem primeiro aqui. Sem garimpar recado no meio de 300 mensagens de grupo.'}</p>
+    <form class="form" id="fe" style="margin-top:28px">
+      ${criar ? `<div><label class="l" for="nm">Seu nome</label><input class="f" id="nm" autocomplete="name" required maxlength="60"></div>` : ''}
+      <div><label class="l" for="em">${criar ? 'Seu e-mail (o da compra, se for aluno)' : 'E-mail'}</label><input class="f" id="em" type="email" autocomplete="email" required></div>
+      ${nova ? `<div><label class="l" for="cpf">CPF da compra</label><input class="f" id="cpf" inputmode="numeric" maxlength="14" required></div>` : ''}
+      <div><label class="l" for="pw">${criar || nova ? 'Crie uma senha' : 'Senha'}</label><input class="f" id="pw" type="password" autocomplete="${criar || nova ? 'new-password' : 'current-password'}" minlength="6" required></div>
+      <div id="em-msg">${aviso ? `<div class="msg ok">${esc(aviso)}</div>` : ''}</div>
+      <button class="btn" id="bt">${criar ? 'Criar meu acesso' : nova ? 'Salvar e entrar' : 'Entrar'}</button>
+    </form>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:18px;text-align:center" class="small">
+      ${modo === 'entrar' ? `<span>Primeira vez aqui? <a href="#" id="go-criar" style="font-weight:600">Criar acesso grátis</a></span><a href="#" id="go-nova">Esqueci a senha</a>`
+        : `<span>Já tem acesso? <a href="#" id="go-entrar" style="font-weight:600">Entrar</a></span>`}
+    </div>
+    <div style="flex:1"></div>
+    <p class="small" style="text-align:center;margin-top:28px">Qualquer pessoa entra. Se você tem um treinamento, a comunidade dele abre pra você com o e-mail da compra.</p>
+  </div>`;
+  const go = (id, m) => { const el = document.getElementById(id); if (el) el.onclick = (e) => { e.preventDefault(); telaEntrar(m); }; };
+  go('go-criar', 'criar'); go('go-nova', 'nova'); go('go-entrar', 'entrar');
+  document.getElementById('fe').onsubmit = async (e) => {
+    e.preventDefault();
+    const bt = document.getElementById('bt'), box = document.getElementById('em-msg');
+    const email = document.getElementById('em').value.trim().toLowerCase(), password = document.getElementById('pw').value;
+    bt.disabled = true; box.innerHTML = '';
+    const erro = (t) => { box.innerHTML = `<div class="msg err">${esc(t)}</div>`; bt.disabled = false; };
+    try {
+      if (criar || nova) {
+        const body = { acao: criar ? 'criar' : 'nova_senha', email, password };
+        if (criar) body.name = document.getElementById('nm').value;
+        if (nova) body.cpf = document.getElementById('cpf').value;
+        const r = await fetch(SUPA_URL + '/functions/v1/entrar', { method: 'POST', headers: { 'content-type': 'application/json', apikey: SUPA_KEY }, body: JSON.stringify(body) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || j.error) return erro(j.error || 'Não deu certo. Tente de novo.');
+      }
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return erro(/invalid/i.test(error.message) ? 'E-mail ou senha não conferem. Primeira vez aqui? Toque em Criar acesso grátis.' : 'Não deu para entrar agora. Tente de novo.');
+      location.hash = '#/canal'; await iniciar();
+    } catch (x) { erro('Sem conexão. Confira a internet e tente de novo.'); }
+  };
+}
+
+// ---------- SESSÃO ----------
+async function carregarPerfil() {
+  const { data: { session } } = await sb.auth.getSession();
+  S.user = session?.user || null;
+  if (!S.user) return false;
+  const [{ data: prof }, { data: adm }] = await Promise.all([
+    sb.from('profiles').select('*').eq('id', S.user.id).maybeSingle(),
+    sb.rpc('is_admin')
+  ]);
+  S.profile = prof || { name: S.user.email.split('@')[0], email: S.user.email };
+  S.admin = !!adm;
+  return true;
+}
+async function carregarComunidades(force) {
+  if (S.comms && !force) return S.comms;
+  const { data } = await sb.rpc('minhas_comunidades');
+  S.comms = data || [];
+  return S.comms;
+}
+
+// ---------- NOTIFICAÇÕES ----------
+function b64ToU8(b64) { const p = '='.repeat((4 - b64.length % 4) % 4); const s = atob((b64 + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...s].map((c) => c.charCodeAt(0))); }
+const pushSuportado = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
+const instalado = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+async function pushAtivo() {
+  if (!pushSuportado() || Notification.permission !== 'granted') return false;
+  const reg = await navigator.serviceWorker.getRegistration(); if (!reg) return false;
+  return !!(await reg.pushManager.getSubscription());
+}
+async function ativarPush() {
+  if (!pushSuportado()) {
+    if (isIOS() && !instalado()) return toast('No iPhone: toque em Compartilhar e em "Adicionar à Tela de Início". Depois abra o app por lá e ative.');
+    return toast('Esse navegador não aceita notificação.');
+  }
+  const perm = await Notification.requestPermission();
+  if (perm !== 'granted') return toast('Notificação bloqueada. Libere nos ajustes do celular.');
+  const reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+  const { data: key } = await sb.rpc('vapid_publica');
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(key) });
+  const j = sub.toJSON();
+  await sb.from('push_subscriptions').delete().eq('endpoint', j.endpoint);
+  const { error } = await sb.from('push_subscriptions').insert({ endpoint: j.endpoint, user_id: S.user.id, p256dh: j.keys.p256dh, auth: j.keys.auth });
+  if (error) return toast('Não deu para ativar agora.');
+  toast('Pronto. Quando eu postar, chega no seu celular.');
+  rota();
+}
+
+// ---------- POSTS ----------
+async function buscarPosts(q) {
+  const { data } = await q.order('pinned', { ascending: false }).order('created_at', { ascending: false }).limit(50);
+  const posts = data || [];
+  if (!posts.length) return posts;
+  const ids = posts.map((p) => p.id);
+  const [{ data: likes }, { data: coms }] = await Promise.all([
+    sb.from('post_likes').select('post_id,user_id').in('post_id', ids),
+    sb.from('post_comments').select('post_id').in('post_id', ids).is('deleted_at', null)
+  ]);
+  posts.forEach((p) => {
+    const l = (likes || []).filter((x) => x.post_id === p.id);
+    p.nlikes = l.length; p.liked = l.some((x) => x.user_id === S.user.id);
+    p.ncom = (coms || []).filter((x) => x.post_id === p.id).length;
+  });
+  return posts;
+}
+function midia(p) {
+  if (!p.media_url) return '';
+  if (/\.(mp3|m4a|aac|ogg|wav|webm|opus)(\?|$)/i.test(p.media_url) || p.kind === 'audio') return `<audio controls preload="none" src="${esc(p.media_url)}"></audio>`;
+  if (/\.(png|jpe?g|webp|gif)(\?|$)/i.test(p.media_url)) return `<img src="${esc(p.media_url)}" alt="" loading="lazy">`;
+  return `<a class="btn ghost" style="margin-top:12px;height:44px;font-size:15px" href="${esc(p.media_url)}" target="_blank" rel="noopener">Abrir material</a>`;
+}
+function cardPost(p, detalhe) {
+  const live = p.kind === 'live' && p.live_at ? `<div class="msg ok" style="margin-top:10px">Ao vivo ${esc(new Date(p.live_at).toLocaleString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))}</div>` : '';
+  return `<article class="card post">
+    <div class="meta"><span class="tag t-${esc(p.kind)}">${KIND[p.kind] || 'Post'}</span>${p.pinned ? '<span class="tag" style="background:#EFEFEA;color:var(--soft)">Fixado</span>' : ''}<span>${quando(p.created_at)}</span>
+      ${S.admin ? `<button class="act" style="margin-left:auto;padding:2px 4px" data-delpost="${p.id}">Apagar</button>` : ''}</div>
+    ${p.title ? `<h2>${esc(p.title)}</h2>` : '<div style="height:8px"></div>'}
+    ${p.body ? `<p>${linkify(p.body)}</p>` : ''}
+    ${live}${midia(p)}
+    <div class="acts">
+      <button class="act ${p.liked ? 'on' : ''}" data-like="${p.id}">${ico.heart(p.liked)} ${p.nlikes || ''} Curtir</button>
+      ${detalhe ? '' : `<a class="act" href="#/post/${p.id}">${ico.chat} ${p.ncom || ''} Comentar</a>`}
+    </div>
+  </article>`;
+}
+function ligarPosts(recarregar) {
+  $app.querySelectorAll('[data-like]').forEach((b) => b.onclick = async () => {
+    const id = b.dataset.like, on = b.classList.contains('on');
+    b.disabled = true;
+    if (on) await sb.from('post_likes').delete().eq('post_id', id).eq('user_id', S.user.id);
+    else await sb.from('post_likes').insert({ post_id: id, user_id: S.user.id });
+    recarregar();
+  });
+  $app.querySelectorAll('[data-delpost]').forEach((b) => b.onclick = async () => {
+    if (!confirm('Apagar esse post para todo mundo?')) return;
+    await sb.from('posts').delete().eq('id', b.dataset.delpost); recarregar();
+  });
+}
+
+// ---------- CANAL ----------
+async function telaCanal() {
+  const ativo = await pushAtivo();
+  const chips = [['tudo', 'Tudo'], ['aviso', 'Avisos'], ['audio', 'Áudios'], ['live', 'Lives']];
+  $app.innerHTML = `
+  <header class="top"><div class="logo">CC</div><div><div class="k">Comunidade Caio Calderaro</div><h1>Canal do Caio</h1><div class="s">Só eu posto aqui. Você comenta.</div></div>
+    ${S.admin ? `<a class="iconbtn" href="#/postar" aria-label="Novo post">${ico.plus}</a>` : `<button class="iconbtn" id="sair" aria-label="Sair">${ico.out}</button>`}</header>
+  <div class="chips">${chips.map(([id, l]) => `<button class="chip ${S.filter === id ? 'on' : ''}" data-f="${id}">${l}</button>`).join('')}</div>
+  <main id="lista">
+    ${ativo ? '' : `<div class="banner">${ico.bell}<p>Ativa a notificação pra receber meus avisos na hora.</p><button id="push">Ativar</button></div>`}
+    <div class="loading">Carregando…</div></main>${tabs('canal')}`;
+  const sair = document.getElementById('sair'); if (sair) sair.onclick = sairConta;
+  const pb = document.getElementById('push'); if (pb) pb.onclick = ativarPush;
+  $app.querySelectorAll('[data-f]').forEach((b) => b.onclick = () => { S.filter = b.dataset.f; telaCanal(); });
+  let q = sb.from('posts').select('*').is('community_id', null).in('kind', S.filter === 'tudo' ? ['aviso', 'audio', 'live'] : [S.filter]);
+  const posts = await buscarPosts(q);
+  const lista = document.getElementById('lista'); if (!lista) return;
+  lista.querySelector('.loading').outerHTML = posts.length ? posts.map((p) => cardPost(p)).join('') : '<div class="empty">Nada por aqui ainda.</div>';
+  ligarPosts(telaCanal);
+}
+
+// ---------- POST + COMENTÁRIOS ----------
+async function telaPost(id) {
+  const posts = await buscarPosts(sb.from('posts').select('*').eq('id', id));
+  const p = posts[0];
+  if (!p) { $app.innerHTML = `<header class="top"><a class="iconbtn" style="margin:0" href="#/canal">${ico.back}</a><h1>Post</h1></header><main><div class="empty">Esse post não existe mais.</div></main>${tabs('canal')}`; return; }
+  const { data: coms } = await sb.from('post_comments').select('id,body,created_at,user_id,profiles(name)').eq('post_id', id).is('deleted_at', null).order('created_at');
+  const staff = await staffIds();
+  const voltar = p.community_id ? `#/c/${p.community_id}/avisos` : '#/canal';
+  $app.innerHTML = `
+  <header class="top"><a class="iconbtn" style="margin:0" href="${voltar}" aria-label="Voltar">${ico.back}</a><div><h1>Comentários</h1></div></header>
+  <main>${cardPost(p, true)}
+    <section class="card"><div id="coms">${(coms || []).length ? coms.map((c) => `<div class="comment"><b>${esc(c.profiles?.name || 'Aluno')}</b>${staff.includes(c.user_id) ? ' <span class="caiotag">Caio</span>' : ''} <span class="small">· ${quando(c.created_at)}</span>${c.user_id === S.user.id || S.admin ? ` <button class="act" style="display:inline;padding:0 4px;font-size:12px" data-delc="${c.id}">apagar</button>` : ''}<p>${linkify(c.body)}</p></div>`).join('') : '<div class="small">Seja o primeiro a comentar.</div>'}</div></section>
+    <form class="form" id="fc"><textarea class="f" id="ct" rows="2" maxlength="1000" placeholder="Escreve seu comentário…" required></textarea><button class="btn">Comentar</button><div id="cm"></div></form>
+  </main>${tabs(p.community_id ? 'comunidades' : 'canal')}`;
+  ligarPosts(() => telaPost(id));
+  $app.querySelectorAll('[data-delc]').forEach((b) => b.onclick = async () => { await sb.from('post_comments').update({ deleted_at: new Date().toISOString() }).eq('id', b.dataset.delc); telaPost(id); });
+  document.getElementById('fc').onsubmit = async (e) => {
+    e.preventDefault(); const t = document.getElementById('ct').value.trim(); if (!t) return;
+    const { error } = await sb.from('post_comments').insert({ post_id: id, user_id: S.user.id, body: t });
+    if (error) { document.getElementById('cm').innerHTML = '<div class="msg err">Não deu para comentar aqui.</div>'; return; }
+    telaPost(id);
+  };
+}
+let _staff = null;
+async function staffIds() { if (_staff) return _staff; const { data } = await sb.rpc('staff_ids'); _staff = data || []; return _staff; }
+
+// ---------- COMUNIDADES ----------
+async function telaComunidades() {
+  $app.innerHTML = `<header class="top"><div><div class="k">Comunidade Caio Calderaro</div><h1>Comunidades</h1><div class="s">Uma pra cada treinamento. Entra quem comprou.</div></div></header><main id="lista"><div class="loading">Carregando…</div></main>${tabs('comunidades')}`;
+  const comms = await carregarComunidades(true);
+  const pill = { liberada: '<span class="pill ok">Liberada pra você</span>', precisa_cpf: '<span class="pill cpf">Confirme seu CPF pra liberar</span>', bloqueada: '' };
+  document.getElementById('lista').innerHTML = comms.map((c) => `
+    <a class="card comm" style="text-decoration:none" href="#/c/${esc(c.id)}/conversa"><span class="av">${esc(c.name.slice(0, 3).toUpperCase())}</span>
+      <span><b>${esc(c.name)}</b><span>${esc(c.description || '')}</span><br>${pill[c.situacao] || `<span class="pill no">Só pra quem tem ${esc(c.name)}</span>`}</span></a>`).join('')
+    + `<div class="card" style="background:transparent;border-style:dashed"><b style="font-size:15px">Outros treinamentos</b><div class="small" style="margin-top:4px">As próximas comunidades aparecem aqui quando abrirem.</div></div>`;
+}
+async function telaComunidade(id, aba) {
+  const comms = await carregarComunidades();
+  let c = comms.find((x) => x.id === id);
+  if (!c) { location.hash = '#/comunidades'; return; }
+  const head = `<header class="top"><a class="iconbtn" style="margin:0" href="#/comunidades" aria-label="Voltar">${ico.back}</a><span class="comm"><span class="av" style="width:44px;height:44px;font-size:13px">${esc(c.name.slice(0, 3).toUpperCase())}</span></span><div><h1>${esc(c.name)}</h1><div class="s">Comunidade dos alunos</div></div></header>`;
+  if (c.situacao === 'bloqueada') {
+    const venda = c.sales_url || (id === 'hubfi' ? HUBFI_URL : '');
+    $app.innerHTML = `${head}<main><div class="card" style="text-align:center;padding:28px 20px">
+      <h2 class="gk" style="margin:0 0 8px">Essa é de quem tem ${esc(c.name)}</h2>
+      <p class="small" style="font-size:15px">Não achei ${esc(c.name)} no e-mail ${esc(S.user.email)}. Comprou com outro? Sai e entra com ele que libera na hora.</p>
+      <div class="form" style="margin-top:16px">${venda ? `<a class="btn" href="${esc(venda)}" target="_blank" rel="noopener">Conhecer ${esc(c.name)}</a>` : ''}
+      <button class="btn ghost" id="outro">Entrar com outro e-mail</button>
+      <a class="small" href="${SUPORTE}" target="_blank" rel="noopener">Comprei e não liberou? Fale com o suporte</a></div></div></main>${tabs('comunidades')}`;
+    document.getElementById('outro').onclick = sairConta; return;
+  }
+  if (c.situacao === 'precisa_cpf') {
+    $app.innerHTML = `${head}<main><div class="card"><h2 class="gk" style="margin:0 0 6px;font-size:20px">Só falta confirmar que é você</h2>
+      <p class="small" style="font-size:15px">Achei ${esc(c.name)} no seu e-mail. Pra ninguém entrar no seu lugar, digite o CPF que você usou na compra. É só uma vez.</p>
+      <form class="form" id="fcpf"><input class="f" id="cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" required><div id="cm"></div><button class="btn">Liberar</button></form>
+      <a class="small" style="display:block;margin-top:12px" href="${SUPORTE}" target="_blank" rel="noopener">Não lembro o CPF da compra</a></div></main>${tabs('comunidades')}`;
+    document.getElementById('fcpf').onsubmit = async (e) => {
+      e.preventDefault();
+      const { data } = await sb.rpc('confirmar_cpf', { p_cpf: document.getElementById('cpf').value });
+      if (!data) { document.getElementById('cm').innerHTML = '<div class="msg err">Esse CPF não bate com a compra desse e-mail.</div>'; return; }
+      await carregarComunidades(true); telaComunidade(id, aba);
+    }; return;
+  }
+  const abas = [['conversa', 'Conversa'], ['avisos', 'Avisos'], ['materiais', 'Materiais']];
+  $app.innerHTML = `${head}<div class="subtabs">${abas.map(([a, l]) => `<button class="${aba === a ? 'on' : ''}" data-aba="${a}">${l}</button>`).join('')}</div><div id="corpo"><div class="loading">Carregando…</div></div>${tabs('comunidades')}`;
+  $app.querySelectorAll('[data-aba]').forEach((b) => b.onclick = () => { location.hash = `#/c/${id}/${b.dataset.aba}`; });
+  if (aba === 'conversa') return abaConversa(id);
+  stopChat();
+  const corpo = document.getElementById('corpo');
+  const q = sb.from('posts').select('*').eq('community_id', id);
+  const posts = await buscarPosts(aba === 'materiais' ? q.eq('kind', 'material') : q.neq('kind', 'material'));
+  corpo.innerHTML = `<main style="padding-top:12px">${S.admin ? `<a class="btn ghost" href="#/postar?c=${esc(id)}&k=${aba === 'materiais' ? 'material' : 'aviso'}">${aba === 'materiais' ? 'Adicionar material' : 'Novo aviso pra turma'}</a>` : ''}
+    ${posts.length ? posts.map((p) => cardPost(p)).join('') : `<div class="empty">${aba === 'materiais' ? 'Os materiais aparecem aqui.' : 'Os avisos da turma aparecem aqui.'}</div>`}</main>`;
+  ligarPosts(() => telaComunidade(id, aba));
+}
+async function abaConversa(id) {
+  stopChat();
+  const corpo = document.getElementById('corpo');
+  const [{ data: msgs }, { data: mudo }, staff] = await Promise.all([
+    sb.from('messages').select('id,body,created_at,user_id,deleted_at,profiles!user_id(name)').eq('community_id', id).order('created_at', { ascending: false }).limit(150),
+    sb.rpc('is_muted', { cid: id }), staffIds()
+  ]);
+  const nomes = {};
+  const bolha = (m) => {
+    const me = m.user_id === S.user.id, caio = staff.includes(m.user_id);
+    const nome = me ? 'Você' : (m.profiles?.name || nomes[m.user_id] || 'Aluno');
+    if (m.deleted_at) return `<div class="bub ${me ? 'me' : ''}"><div class="tx" style="background:transparent;color:var(--muted);border-style:dashed;font-size:13px">Mensagem apagada</div></div>`;
+    return `<div class="bub ${me ? 'me' : ''} ${caio && !me ? 'caio' : ''}" id="m-${m.id}"><span class="who">${esc(nome)}${caio ? '<span class="caiotag">Caio</span>' : ''} · ${quando(m.created_at)}</span><div class="tx">${linkify(m.body)}</div>
+      ${me || S.admin ? `<button class="del" data-delm="${m.id}">apagar</button>` : `<button class="del" data-rep="${m.id}">denunciar</button>`}</div>`;
+  };
+  const lista = (msgs || []).reverse();
+  corpo.innerHTML = `<div class="chat" id="chat">${lista.length ? lista.map(bolha).join('') : '<div class="empty">Ninguém falou nada ainda. Começa você.</div>'}</div>
+    <div class="composer"><form id="fm">${mudo ? '<div class="small" style="padding:10px 0">Você está sem poder mandar mensagem nessa comunidade por enquanto.</div>' : `<input class="f" id="mt" maxlength="2000" placeholder="Escreve pra turma…" autocomplete="off"><button aria-label="Enviar">${ico.send}</button>`}</form></div>`;
+  const ch = document.getElementById('chat');
+  window.scrollTo(0, document.body.scrollHeight);
+  const ligar = () => {
+    ch.querySelectorAll('[data-delm]').forEach((b) => b.onclick = async () => { if (!confirm('Apagar essa mensagem?')) return; await sb.from('messages').update({ deleted_at: new Date().toISOString() }).eq('id', b.dataset.delm); abaConversa(id); });
+    ch.querySelectorAll('[data-rep]').forEach((b) => b.onclick = async () => { const r = prompt('Por que você está denunciando essa mensagem?'); if (r === null) return; await sb.from('reports').insert({ message_id: b.dataset.rep, reporter_id: S.user.id, reason: r.slice(0, 300) }); toast('Denúncia enviada. Obrigado.'); });
+  };
+  ligar();
+  const fm = document.getElementById('fm');
+  if (!mudo) fm.onsubmit = async (e) => {
+    e.preventDefault(); const inp = document.getElementById('mt'); const t = inp.value.trim(); if (!t) return;
+    inp.value = '';
+    const { error } = await sb.from('messages').insert({ community_id: id, user_id: S.user.id, body: t });
+    if (error) { toast('Não deu para enviar.'); inp.value = t; }
+  };
+  S.chatSub = sb.channel('chat-' + id).on('postgres_changes', { event: '*', schema: 'public', table: 'messages', filter: `community_id=eq.${id}` }, async (ev) => {
+    const m = ev.new;
+    if (!document.getElementById('chat')) return;
+    if (ev.eventType === 'UPDATE') { const el = document.getElementById('m-' + m.id); if (el && m.deleted_at) el.outerHTML = bolha(m); return; }
+    if (document.getElementById('m-' + m.id)) return;
+    if (m.user_id !== S.user.id && !nomes[m.user_id]) { const { data: p } = await sb.from('profiles').select('name').eq('id', m.user_id).maybeSingle(); nomes[m.user_id] = p?.name; }
+    const vazio = ch.querySelector('.empty'); if (vazio) vazio.remove();
+    ch.insertAdjacentHTML('beforeend', bolha(m)); ligar();
+    window.scrollTo(0, document.body.scrollHeight);
+  }).subscribe();
+}
+
+// ---------- GRÁTIS ----------
+async function telaGratis() {
+  const c = S.calc;
+  $app.innerHTML = `<header class="top"><div><div class="k">Comunidade Caio Calderaro</div><h1>Grátis</h1><div class="s">Pode usar. Pode mandar pra quem quiser.</div></div></header>
+  <main>
+    <section class="card"><h2 class="gk" style="margin:0;font-size:19px">Quanto sobra vendendo em dólar?</h2>
+      <div class="calc">
+        <div><label for="com">Comissão (US$)</label><input class="f" id="com" type="number" inputmode="decimal" min="0" value="${esc(c.com)}"></div>
+        <div><label for="qtd">Vendas por dia</label><input class="f" id="qtd" type="number" inputmode="numeric" min="0" value="${esc(c.qtd)}"></div>
+        <div><label for="cpa">Custo por venda (US$)</label><input class="f" id="cpa" type="number" inputmode="decimal" min="0" value="${esc(c.cpa)}"></div>
+        <div><label for="cambio">Dólar hoje (R$)</label><input class="f" id="cambio" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(c.cambio)}"></div>
+      </div>
+      <div class="res"><span class="small" style="color:#C9D2CC">Sobra em 30 dias</span><span class="v" id="rbrl"></span><span class="small" style="color:#C9D2CC" id="rusd"></span></div>
+      <p class="small" style="margin:10px 0 0">É conta de padaria, não promessa. O resultado depende da sua execução.</p>
+    </section>
+    <div id="gratis-posts"></div>
+    <section class="card" style="background:var(--ink);color:#fff;border-color:var(--ink)"><h2 class="gk" style="margin:0 0 6px;font-size:19px">Quer fazer isso comigo do lado?</h2>
+      <p style="margin:0 0 14px;font-size:15px;line-height:1.5;color:#C9D2CC">Com a Hubfi você tem página, tracker e campanha no Google num lugar só, e a comunidade dos alunos aqui dentro.</p>
+      <a class="btn" style="background:#fff;color:var(--ink)" href="${HUBFI_URL}" target="_blank" rel="noopener">Conhecer a Hubfi</a></section>
+    ${S.admin ? `<a class="btn ghost" href="#/postar?k=gratis">Adicionar conteúdo grátis</a>` : ''}
+  </main>${tabs('gratis')}`;
+  const n = (v) => { const x = parseFloat(String(v).replace(',', '.')); return isFinite(x) ? x : 0; };
+  const fmt = (v, cur) => v.toLocaleString('pt-BR', { style: 'currency', currency: cur, maximumFractionDigits: 0 });
+  const calc = () => { const usd = (n(c.com) - n(c.cpa)) * n(c.qtd) * 30; document.getElementById('rbrl').textContent = fmt(usd * n(c.cambio), 'BRL'); document.getElementById('rusd').textContent = fmt(usd, 'USD') + ' em dólar'; };
+  ['com', 'qtd', 'cpa', 'cambio'].forEach((k) => document.getElementById(k).oninput = (e) => { c[k] = e.target.value; calc(); });
+  calc();
+  const posts = await buscarPosts(sb.from('posts').select('*').is('community_id', null).eq('kind', 'gratis'));
+  const box = document.getElementById('gratis-posts');
+  if (box) { box.style.display = 'contents'; box.innerHTML = posts.map((p) => cardPost(p)).join(''); ligarPosts(telaGratis); }
+}
+
+// ---------- POSTAR (admin) ----------
+async function telaPostar(params) {
+  if (!S.admin) { location.hash = '#/canal'; return; }
+  const comms = await carregarComunidades();
+  const st = { kind: params.get('k') || 'aviso', aud: params.get('c') || '' };
+  const kinds = [['aviso', 'Aviso'], ['audio', 'Áudio'], ['live', 'Live'], ['material', 'Material'], ['gratis', 'Grátis']];
+  const render = () => {
+    $app.innerHTML = `<header class="top"><a class="iconbtn" style="margin:0" href="#/canal" aria-label="Voltar">${ico.back}</a><div><h1>Novo post</h1><div class="s">Só você vê essa tela, Caio</div></div></header>
+    <main><form class="form" id="fp">
+      <div><label class="l">O que vai postar?</label><div class="seg">${kinds.map(([k, l]) => `<button type="button" class="chip ${st.kind === k ? 'on' : ''}" data-k="${k}">${l}</button>`).join('')}</div></div>
+      <div><label class="l" for="ti">Título</label><input class="f" id="ti" maxlength="140" placeholder="O recado em uma linha"></div>
+      <div><label class="l" for="tx">Texto</label><textarea class="f" id="tx" rows="5" placeholder="Escreve o recado…"></textarea></div>
+      ${st.kind === 'live' ? `<div><label class="l" for="lv">Dia e hora da live</label><input class="f" id="lv" type="datetime-local"></div>` : ''}
+      <div><label class="l" for="ar">${st.kind === 'audio' ? 'Arquivo de áudio' : 'Arquivo (imagem, áudio ou PDF), opcional'}</label><input class="f" id="ar" type="file" accept="${st.kind === 'audio' ? 'audio/*' : 'image/*,audio/*,application/pdf'}"></div>
+      <div><label class="l">Pra quem?</label><div class="form" style="gap:8px">
+        ${st.kind === 'gratis' ? '<div class="small">Conteúdo grátis aparece pra todo mundo, na aba Grátis.</div>' : `
+        <label class="check"><input type="radio" name="aud" value="" ${st.aud === '' ? 'checked' : ''}><span><b style="font-size:15px">Todo mundo</b><br><span class="small">Vai pro Canal do Caio. Aluno ou não.</span></span></label>
+        ${comms.map((c) => `<label class="check"><input type="radio" name="aud" value="${esc(c.id)}" ${st.aud === c.id ? 'checked' : ''}><span><b style="font-size:15px">Comunidade ${esc(c.name)}</b><br><span class="small">Só quem tem ${esc(c.name)}</span></span></label>`).join('')}`}
+      </div></div>
+      <label class="check"><input type="checkbox" id="fx"><span><b style="font-size:15px">Fixar no topo</b></span></label>
+      <label class="check"><input type="checkbox" id="nt" checked><span><b style="font-size:15px">Enviar notificação</b><br><span class="small">Chega no celular de quem ativou</span></span></label>
+      <div id="pm"></div>
+      <button class="btn" id="pb">Postar</button>
+    </form></main>`;
+    $app.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => { st.kind = b.dataset.k; render(); });
+    $app.querySelectorAll('input[name=aud]').forEach((r) => r.onchange = () => { st.aud = r.value; });
+    document.getElementById('fp').onsubmit = publicar;
+  };
+  const publicar = async (e) => {
+    e.preventDefault();
+    const pb = document.getElementById('pb'), pm = document.getElementById('pm');
+    const title = document.getElementById('ti').value.trim(), body = document.getElementById('tx').value.trim();
+    const file = document.getElementById('ar').files[0];
+    if (!title && !body && !file) { pm.innerHTML = '<div class="msg err">Escreve alguma coisa ou anexa um arquivo.</div>'; return; }
+    pb.disabled = true; pb.textContent = 'Postando…';
+    let media_url = null;
+    if (file) {
+      const ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const path = `${new Date().toISOString().slice(0, 10)}/${crypto.randomUUID()}.${ext}`;
+      const { error } = await sb.storage.from('midia').upload(path, file, { contentType: file.type || undefined });
+      if (error) { pm.innerHTML = '<div class="msg err">Não deu para subir o arquivo.</div>'; pb.disabled = false; pb.textContent = 'Postar'; return; }
+      media_url = sb.storage.from('midia').getPublicUrl(path).data.publicUrl;
+    }
+    const lv = document.getElementById('lv');
+    const row = { kind: st.kind, title: title || null, body: body || null, media_url, pinned: document.getElementById('fx').checked, author_id: S.user.id,
+      community_id: st.kind === 'gratis' ? null : (st.aud || null), live_at: lv && lv.value ? new Date(lv.value).toISOString() : null };
+    const { data: post, error } = await sb.from('posts').insert(row).select('id').single();
+    if (error) { pm.innerHTML = '<div class="msg err">Não deu para postar.</div>'; pb.disabled = false; pb.textContent = 'Postar'; return; }
+    let aviso = 'Postado.';
+    if (document.getElementById('nt').checked) {
+      const { data: r } = await sb.functions.invoke('send-push', { body: { post_id: post.id } });
+      aviso = `Postado. Notificação enviada pra ${r?.sent ?? 0} celular(es).`;
+    }
+    toast(aviso);
+    location.hash = row.kind === 'gratis' ? '#/gratis' : row.community_id ? `#/c/${row.community_id}/${row.kind === 'material' ? 'materiais' : 'avisos'}` : '#/canal';
+  };
+  render();
+}
+
+// ---------- ROTAS ----------
+async function sairConta() { stopChat(); await sb.auth.signOut(); S.user = null; S.comms = null; S.admin = false; _staff = null; location.hash = '#/entrar'; telaEntrar(); }
+async function rota() {
+  if (!S.user) return telaEntrar();
+  const h = location.hash.replace(/^#\/?/, '');
+  const [path, qs] = h.split('?'); const parts = path.split('/');
+  if (parts[0] !== 'c') stopChat();
+  window.scrollTo(0, 0);
+  if (parts[0] === 'comunidades') return telaComunidades();
+  if (parts[0] === 'c' && parts[1]) return telaComunidade(parts[1], parts[2] || 'conversa');
+  if (parts[0] === 'gratis') return telaGratis();
+  if (parts[0] === 'post' && parts[1]) return telaPost(parts[1]);
+  if (parts[0] === 'postar') return telaPostar(new URLSearchParams(qs || ''));
+  return telaCanal();
+}
+async function iniciar() {
+  const ok = await carregarPerfil();
+  if (!ok) { telaEntrar(); return; }
+  rota();
+}
+window.addEventListener('hashchange', () => { if (S.user) rota(); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+iniciar();
+</script>
+</body>
+</html>
