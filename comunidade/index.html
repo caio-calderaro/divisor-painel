@@ -346,7 +346,8 @@ async function staffIds() { if (_staff) return _staff; const { data } = await sb
 
 // ---------- COMUNIDADES ----------
 async function telaComunidades() {
-  $app.innerHTML = `<header class="top"><div><div class="k">Comunidade Caio Calderaro</div><h1>Comunidades</h1><div class="s">Uma pra cada treinamento. Entra quem comprou.</div></div></header><main id="lista"><div class="loading">Carregando…</div></main>${tabs('comunidades')}`;
+  $app.innerHTML = `<header class="top"><div><div class="k">Comunidade Caio Calderaro</div><h1>Comunidades</h1><div class="s">Uma pra cada treinamento. Entra quem comprou.</div></div><button class="iconbtn" id="sair" aria-label="Sair">${ico.out}</button></header><main id="lista"><div class="loading">Carregando…</div></main>${tabs('comunidades')}`;
+  document.getElementById('sair').onclick = sairConta;
   const comms = await carregarComunidades(true);
   const pill = { liberada: '<span class="pill ok">Liberada pra você</span>', precisa_cpf: '<span class="pill cpf">Confirme seu CPF pra liberar</span>', bloqueada: '' };
   document.getElementById('lista').innerHTML = comms.map((c) => `
@@ -358,7 +359,7 @@ async function telaComunidade(id, aba) {
   const comms = await carregarComunidades();
   let c = comms.find((x) => x.id === id);
   if (!c) { location.hash = '#/comunidades'; return; }
-  const head = `<header class="top"><a class="iconbtn" style="margin:0" href="#/comunidades" aria-label="Voltar">${ico.back}</a><span class="comm"><span class="av" style="width:44px;height:44px;font-size:13px">${esc(c.name.slice(0, 3).toUpperCase())}</span></span><div><h1>${esc(c.name)}</h1><div class="s">Comunidade dos alunos</div></div></header>`;
+  const head = `<header class="top"><a class="iconbtn" style="margin:0" href="#/comunidades" aria-label="Voltar">${ico.back}</a><span class="logo" style="background:var(--ink);font-size:13px">${esc(c.name.slice(0, 3).toUpperCase())}</span><div><h1>${esc(c.name)}</h1><div class="s">Comunidade dos alunos</div></div></header>`;
   if (c.situacao === 'bloqueada') {
     const venda = c.sales_url || (id === 'hubfi' ? HUBFI_URL : '');
     $app.innerHTML = `${head}<main><div class="card" style="text-align:center;padding:28px 20px">
