@@ -1,0 +1,7 @@
+Options -Indexes
+AddType application/manifest+json .webmanifest
+<FilesMatch "\.(html|js|json)$">
+Header set Cache-Control "no-cache"
+</FilesMatch>
+Header set X-Content-Type-Options "nosniff"
+Header set X-Frame-Options "SAMEORIGIN"

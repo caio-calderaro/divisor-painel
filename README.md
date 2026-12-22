@@ -28,3 +28,9 @@ que a tarefa de segunda atualiza; o iframe mostra sempre a versão mais nova, se
 - `sistema/render.py` monta o HTML estático do painel
 - `sistema/build_panel.py` junta todas as semanas e gera `index.html` e `hubla_embed.html`
 - `sistema/template.html` é o visual do Divisor e `sistema/template_pro.html` o do PRO; `sistema/fonte/` tem as fontes Plus Jakarta Sans e Fraunces (licença OFL)
+
+## Comunidade e canais de lançamento
+
+- No ar em https://app.caiocalderaro.com (Hostinger). O endereço antigo no GitHub Pages só redireciona.
+- O código fica em `comunidade/`. Mudou algo, precisa reenviar à Hostinger: `.htaccess`, `index.html`, `manifest.json`, `sw.js`, ícones, `vendor/` e `l/`.
+- `comunidade/l/` é a página do lead; `comunidade/supabase/` guarda uma cópia do SQL e das funções do servidor.
