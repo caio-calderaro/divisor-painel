@@ -125,6 +125,7 @@ function quando(d) {
 function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
 const KIND = { aviso: 'Aviso', audio: 'Áudio', live: 'Live', material: 'Material', gratis: 'Grátis' };
 const ico = {
+  foguete: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15l-3-3c1-4 4-9 12-9 0 8-5 11-9 12z"/><path d="M9 12H5l2-4h4M12 15v4l4-2v-4"/><path d="M6 16c-2 1-3 5-3 5s4-1 5-3"/></svg>',
   bell: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
   plus: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
@@ -142,6 +143,7 @@ function tabs(cur) {
     <a href="#/canal" class="${cur === 'canal' ? 'on' : ''}">${ico.canal}Canal do Caio</a>
     <a href="#/comunidades" class="${cur === 'comunidades' ? 'on' : ''}">${ico.comm}Comunidades</a>
     <a href="#/gratis" class="${cur === 'gratis' ? 'on' : ''}">${ico.gift}Grátis</a>
+    ${S.admin ? `<a href="#/lancamentos" class="${cur === 'lancamentos' ? 'on' : ''}">${ico.foguete}Lançamentos</a>` : ''}
   </div></nav>`;
 }
 function stopChat() { if (S.chatSub) { sb.removeChannel(S.chatSub); S.chatSub = null; } }
@@ -203,7 +205,7 @@ async function carregarPerfil() {
   S.user = session?.user || null;
   if (!S.user) return false;
   const [{ data: prof }, { data: adm }] = await Promise.all([
-    sb.from('profiles').select('*').eq('id', S.user.id).maybeSingle(),
+    sb.from('profiles').select('id,name').eq('id', S.user.id).maybeSingle(),
     sb.rpc('is_admin')
   ]);
   S.profile = prof || { name: S.user.email.split('@')[0], email: S.user.email };
@@ -528,6 +530,149 @@ async function telaPostar(params) {
   render();
 }
 
+// ---------- ATIVAR ACESSO DE DONO ----------
+function telaAtivar() {
+  const codigo = new URLSearchParams(location.hash.split('?')[1] || '').get('k') || '';
+  $app.innerHTML = `<header class="top"><div class="logo">CC</div><div><h1>Ativar acesso de dono</h1><div class="s">Esse link funciona uma vez só</div></div></header>
+    <main><form class="form" id="fa">
+      <div><label class="l" for="nm">Nome que aparece no app</label><input class="f" id="nm" value="Caio Calderaro" maxlength="60" required></div>
+      <div><label class="l" for="em">Seu e-mail</label><input class="f" id="em" type="email" autocomplete="username" required></div>
+      <div><label class="l" for="pw">Crie uma senha, com 10 caracteres ou mais</label><input class="f" id="pw" type="password" autocomplete="new-password" minlength="10" required></div>
+      <div id="em-msg"></div><button class="btn" id="bt">Ativar e entrar</button></form></main>`;
+  document.getElementById('fa').onsubmit = async (e) => {
+    e.preventDefault();
+    const bt = document.getElementById('bt'), erro = (t) => { document.getElementById('em-msg').innerHTML = `<div class="msg err">${esc(t)}</div>`; bt.disabled = false; };
+    const email = document.getElementById('em').value.trim().toLowerCase(), password = document.getElementById('pw').value;
+    bt.disabled = true;
+    try {
+      const r = await fetch(SUPA_URL + '/functions/v1/entrar', { method: 'POST', headers: { 'content-type': 'application/json', apikey: SUPA_KEY }, body: JSON.stringify({ acao: 'ativar_admin', email, password, codigo, name: document.getElementById('nm').value }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || j.error) return erro(j.error || 'Não deu certo. Tente de novo.');
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return erro('Acesso ativado, mas não deu para entrar agora. Abra o app e entre com a sua senha.');
+      history.replaceState(null, '', '#/lancamentos'); await iniciar();
+    } catch { erro('Sem conexão. Tente de novo.'); }
+  };
+}
+
+// ---------- LANÇAMENTOS (admin) ----------
+const linkLanc = (slug) => new URL('l/?g=' + slug, location.href.split('#')[0]).href;
+const paraInput = (d) => { if (!d) return ''; const t = new Date(d); return new Date(t - t.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
+async function subirArquivo(file) {
+  const ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const path = `lancamentos/${crypto.randomUUID()}.${ext}`;
+  const { error } = await sb.storage.from('midia').upload(path, file, { contentType: file.type || undefined });
+  if (error) throw error;
+  return sb.storage.from('midia').getPublicUrl(path).data.publicUrl;
+}
+async function buscarLancs() { const { data, error } = await sb.rpc('admin_lancamentos'); if (error) throw error; return data || []; }
+const erroLanc = () => { $app.innerHTML = `<header class="top"><h1>Lançamentos</h1></header><main><div class="empty">Não deu para carregar agora. Toque na aba para tentar de novo.</div></main>${tabs('lancamentos')}`; };
+const fotoLanc = (l) => l.photo_url ? `<img class="av" style="object-fit:cover" src="${esc(l.photo_url)}" alt="">` : `<span class="av">${esc(l.name.slice(0, 2).toUpperCase())}</span>`;
+async function telaLancamentos() {
+  if (!S.admin) { location.hash = '#/canal'; return; }
+  let ls; try { ls = await buscarLancs(); } catch { return erroLanc(); }
+  $app.innerHTML = `<header class="top"><div><div class="k">Só você vê essa aba</div><h1>Lançamentos</h1><div class="s">Um canal novo para cada lançamento.</div></div></header>
+    <main><a class="btn" href="#/lancamento/novo">Novo lançamento</a>
+    ${ls.length ? ls.map((l) => `<a class="card comm" style="text-decoration:none" href="#/lancamento/${l.id}">${fotoLanc(l)}<span><b>${esc(l.name)}</b><span>${l.leads} ${l.leads === 1 ? 'lead' : 'leads'} · ${l.push} com aviso ativo</span><br><span class="pill ${l.fechado ? 'no' : 'ok'}">${l.fechado ? 'Encerrado' : 'Recebendo leads'}</span></span></a>`).join('') : '<div class="empty">Crie o primeiro e use o link no anúncio, na página ou na bio.</div>'}</main>${tabs('lancamentos')}`;
+}
+async function telaFormLanc(id) {
+  if (!S.admin) { location.hash = '#/canal'; return; }
+  let l = null;
+  if (id) { try { l = (await buscarLancs()).find((x) => x.id === id); } catch { return erroLanc(); } if (!l) { location.hash = '#/lancamentos'; return; } }
+  $app.innerHTML = `<header class="top"><a class="iconbtn" style="margin:0" href="#/${id ? 'lancamento/' + id : 'lancamentos'}" aria-label="Voltar">${ico.back}</a><h1>${id ? 'Editar lançamento' : 'Novo lançamento'}</h1></header>
+    <main><form class="form" id="fl">
+      <div><label class="l" for="ln">Nome do canal</label><input class="f" id="ln" maxlength="80" value="${esc(l?.name || '')}" required></div>
+      <div><label class="l" for="ld">Descrição da página de entrada</label><textarea class="f" id="ld" rows="4" maxlength="600">${esc(l?.description || '')}</textarea></div>
+      <div><label class="l" for="lf">Foto${l?.photo_url ? ' (escolha outra para trocar)' : ', opcional'}</label><input class="f" id="lf" type="file" accept="image/*"></div>
+      <div><label class="l" for="lc">Parar de receber leads em (opcional)</label><input class="f" id="lc" type="datetime-local" value="${paraInput(l?.closes_at)}"></div>
+      <div id="lm"></div><button class="btn" id="lb">${id ? 'Salvar' : 'Criar e gerar link'}</button></form></main>`;
+  document.getElementById('fl').onsubmit = async (e) => {
+    e.preventDefault();
+    const b = document.getElementById('lb'); b.disabled = true;
+    const name = document.getElementById('ln').value.trim(), f = document.getElementById('lf').files[0], c = document.getElementById('lc').value;
+    try {
+      const row = { name, description: document.getElementById('ld').value.trim() || null, closes_at: c ? new Date(c).toISOString() : null };
+      if (f) row.photo_url = await subirArquivo(f);
+      if (id) { const { error } = await sb.from('launches').update(row).eq('id', id); if (error) throw error; location.hash = '#/lancamento/' + id; return; }
+      const base = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 45) || 'canal';
+      let r = await sb.from('launches').insert({ ...row, slug: base.length < 2 ? 'canal-' + base : base }).select('id').single();
+      if (r.error?.code === '23505') r = await sb.from('launches').insert({ ...row, slug: `${base}-${Math.random().toString(36).slice(2, 7)}` }).select('id').single();
+      if (r.error) throw r.error;
+      location.hash = '#/lancamento/' + r.data.id;
+    } catch { document.getElementById('lm').innerHTML = '<div class="msg err">Não deu para salvar. Tente de novo.</div>'; b.disabled = false; }
+  };
+}
+async function telaLanc(id) {
+  if (!S.admin) { location.hash = '#/canal'; return; }
+  let l, posts, origens;
+  try {
+    const [ls, p, o] = await Promise.all([buscarLancs(), sb.from('launch_posts').select('*').eq('launch_id', id).order('created_at', { ascending: false }).limit(100), sb.rpc('admin_origens', { p_launch: id })]);
+    if (p.error || o.error) throw p.error || o.error;
+    l = ls.find((x) => x.id === id); posts = p.data; origens = o.data;
+  } catch { return erroLanc(); }
+  if (!l) { location.hash = '#/lancamentos'; return; }
+  const link = linkLanc(l.slug), num = (n, t) => `<div style="flex:1"><b class="gk" style="font-size:26px">${n}</b><div class="small">${t}</div></div>`;
+  $app.innerHTML = `<header class="top"><a class="iconbtn" style="margin:0" href="#/lancamentos" aria-label="Voltar">${ico.back}</a><div><h1 style="font-size:20px">${esc(l.name)}</h1><div class="s">${l.fechado ? 'Encerrado para novos leads' : 'Recebendo leads'}${l.closes_at && !l.fechado ? ' até ' + esc(new Date(l.closes_at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })) : ''}</div></div></header>
+  <main>
+    <section class="card" style="display:flex;gap:8px">${num(l.leads, 'entraram')}${num(l.push, 'com aviso ativo')}${num(l.sairam, 'saíram')}</section>
+    <section class="card form"><b>Link do convite</b><div class="small" style="word-break:break-all">${esc(link)}</div>
+      <button class="btn" data-copia="">Copiar link</button><button class="btn ghost" data-copia="&utm_source=meta&utm_medium={{adset.name}}&utm_campaign={{campaign.name}}&utm_content={{ad.name}}">Copiar link para anúncio da Meta</button>
+      <div class="small">O link da Meta mostra de qual anúncio cada lead veio.</div></section>
+    <form class="card form" id="fp"><b>Novo aviso</b>
+      <textarea class="f" id="tx" rows="4" maxlength="5000" aria-label="Texto do aviso" placeholder="Escreve o recado. Pode colar o link da live."></textarea>
+      <input class="f" id="ar" type="file" aria-label="Imagem, áudio ou PDF" accept="image/*,audio/*,application/pdf">
+      <label class="check"><input type="checkbox" id="nt" checked><span><b style="font-size:15px">Enviar notificação</b></span></label>
+      <div id="pm"></div><button class="btn" id="pb">Publicar</button></form>
+    ${posts.map((p) => `<article class="card post"><div class="meta"><span>${quando(p.created_at)}</span><button class="act" style="margin-left:auto;padding:2px 4px" data-del="${p.id}">Apagar</button></div>${p.body ? `<p style="margin-top:6px">${linkify(p.body)}</p>` : ''}${p.media_url ? (p.media_type || '').startsWith('image/') ? `<img src="${esc(p.media_url)}" alt="" loading="lazy">` : (p.media_type || '').startsWith('audio/') ? `<audio controls preload="none" src="${esc(p.media_url)}"></audio>` : `<p><a href="${esc(p.media_url)}" target="_blank" rel="noopener">${esc(p.media_name || 'Arquivo')}</a></p>` : ''}</article>`).join('')}
+    ${origens.length ? `<section class="card"><b>De onde vieram</b>${origens.map((o) => `<div class="comment" style="display:flex;gap:12px"><div style="flex:1;overflow-wrap:anywhere"><b>${esc(o.anuncio || o.campanha || o.origem || 'Link sem identificação')}</b><div class="small">${esc([o.origem, o.campanha].filter(Boolean).join(' · '))}</div></div><div style="text-align:right"><b>${o.leads}</b><div class="small">${o.push} com aviso</div></div></div>`).join('')}</section>` : ''}
+    <button class="btn ghost" id="csv">Baixar lista de leads</button>
+    <a class="btn ghost" href="#/lancamento/${id}/editar">Editar nome, foto e data</a>
+    <button class="btn ghost" id="fim">${l.fechado ? 'Reabrir para novos leads' : 'Encerrar entrada de leads'}</button>
+  </main>${tabs('lancamentos')}`;
+  $app.querySelectorAll('[data-copia]').forEach((b) => b.onclick = async () => { const t = link + b.dataset.copia; try { await navigator.clipboard.writeText(t); toast('Link copiado.'); } catch { prompt('Copie o link:', t); } });
+  $app.querySelectorAll('[data-del]').forEach((b) => b.onclick = async () => { if (!confirm('Apagar esse aviso para todo mundo?')) return; const { error } = await sb.from('launch_posts').delete().eq('id', b.dataset.del); if (error) return toast('Não deu para apagar.'); telaLanc(id); });
+  document.getElementById('fim').onclick = async () => {
+    if (!confirm(l.fechado ? 'Voltar a receber leads nesse link?' : 'Parar de receber leads? Quem já entrou continua vendo os avisos.')) return;
+    const { error } = await sb.from('launches').update(l.fechado ? { closed_at: null, closes_at: null } : { closed_at: new Date().toISOString() }).eq('id', id);
+    if (error) return toast('Não deu para mudar agora.'); telaLanc(id);
+  };
+  document.getElementById('csv').onclick = async () => {
+    const cols = ['name', 'email', 'created_at', 'left_at', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'], linhas = [];
+    for (let de = 0; ; de += 1000) {
+      const { data, error } = await sb.from('launch_leads').select(cols.join(',')).eq('launch_id', id).order('created_at').order('id').range(de, de + 999);
+      if (error) return toast('Não deu para baixar agora.');
+      linhas.push(...data); if (data.length < 1000) break;
+    }
+    const cel = (v) => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
+    const txt = '\ufeff' + [['Nome', 'E-mail', 'Entrou em', 'Saiu em', 'Origem', 'Conjunto', 'Campanha', 'Anúncio', 'Termo'].map(cel).join(';'), ...linhas.map((x) => cols.map((c) => cel(x[c])).join(';'))].join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv' })); a.download = `leads-${l.slug}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  };
+  document.getElementById('fp').onsubmit = async (e) => {
+    e.preventDefault();
+    const pb = document.getElementById('pb'), pm = document.getElementById('pm'), body = document.getElementById('tx').value.trim(), f = document.getElementById('ar').files[0], notificar = document.getElementById('nt').checked;
+    if (!body && !f) { pm.innerHTML = '<div class="msg err">Escreve alguma coisa ou anexa um arquivo.</div>'; return; }
+    pb.disabled = true; pb.textContent = 'Publicando…';
+    let post;
+    try {
+      const row = { launch_id: id, body: body || null };
+      if (f) { row.media_url = await subirArquivo(f); row.media_type = f.type || null; row.media_name = f.name.slice(0, 120); }
+      const r = await sb.from('launch_posts').insert(row).select('id').single(); if (r.error) throw r.error; post = r.data;
+    } catch { pm.innerHTML = '<div class="msg err">Não deu para publicar.</div>'; pb.disabled = false; pb.textContent = 'Publicar'; return; }
+    let aviso = 'Publicado.';
+    if (notificar) {
+      let total = 0, depois = null, falhou = false;
+      pm.innerHTML = '<div class="msg ok">Publicado. Enviando as notificações, não feche essa tela.</div>';
+      do {
+        const { data, error } = await sb.functions.invoke('lancamento', { body: { post_id: post.id, depois } });
+        if (error || data?.error) { falhou = true; break; }
+        total += data.sent; depois = data.proximo;
+      } while (depois);
+      aviso = falhou ? `Publicado, mas a notificação parou em ${total}.` : `Publicado. Notificação enviada para ${total}.`;
+    }
+    toast(aviso); telaLanc(id);
+  };
+}
+
 // ---------- ROTAS ----------
 async function sairConta() { stopChat(); await sb.auth.signOut(); S.user = null; S.comms = null; S.admin = false; _staff = null; location.hash = '#/entrar'; telaEntrar(); }
 async function rota() {
@@ -539,16 +684,20 @@ async function rota() {
   if (parts[0] === 'comunidades') return telaComunidades();
   if (parts[0] === 'c' && parts[1]) return telaComunidade(parts[1], parts[2] || 'conversa');
   if (parts[0] === 'gratis') return telaGratis();
+  if (parts[0] === 'lancamentos') return telaLancamentos();
+  if (parts[0] === 'lancamento' && parts[1] === 'novo') return telaFormLanc();
+  if (parts[0] === 'lancamento' && parts[1]) return parts[2] === 'editar' ? telaFormLanc(parts[1]) : telaLanc(parts[1]);
   if (parts[0] === 'post' && parts[1]) return telaPost(parts[1]);
   if (parts[0] === 'postar') return telaPostar(new URLSearchParams(qs || ''));
   return telaCanal();
 }
 async function iniciar() {
+  if (location.hash.startsWith('#/ativar')) return telaAtivar();
   const ok = await carregarPerfil();
   if (!ok) { telaEntrar(); return; }
   rota();
 }
-window.addEventListener('hashchange', () => { if (S.user) rota(); });
+window.addEventListener('hashchange', () => { if (location.hash.startsWith('#/ativar')) telaAtivar(); else if (S.user) rota(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 iniciar();
 </script>

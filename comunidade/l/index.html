@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Canal do Caio Calderaro</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0F6E45">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5F6F2;--card:#fff;--ink:#111814;--muted:#5A655E;--soft:#45504A;--line:#E3E6E0;--line2:#CDD3CC;--green:#0F6E45;--red:#9A2B1C}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh}
+h1,h2{font-family:'Space Grotesk',sans-serif;margin:0}
+a{color:var(--green)}
+.entrada{padding:calc(40px + env(safe-area-inset-top)) 24px 32px;text-align:center}
+.foto{border-radius:28px;object-fit:cover;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;flex:none}
+.entrada .foto{width:112px;height:112px;font-size:36px;margin:0 auto}
+.entrada h1{font-size:28px;line-height:1.15;margin-top:20px}
+.entrada p{font-size:16px;line-height:1.5;color:var(--soft);white-space:pre-wrap;margin:12px 0 0}
+form{display:flex;flex-direction:column;gap:12px;margin-top:24px;text-align:left}
+label{font-size:14px;font-weight:600;display:block;margin-bottom:6px}
+input{width:100%;min-height:50px;border:1px solid var(--line2);border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;background:var(--card);color:var(--ink)}
+input:focus{outline:2px solid var(--green);outline-offset:1px}
+.btn{min-height:50px;border:0;border-radius:12px;background:var(--green);color:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.btn:disabled{opacity:.6}
+.small{font-size:13px!important;line-height:1.5;color:var(--muted)!important}
+.err{background:#FBE4E0;color:var(--red);font-size:14px;padding:10px 12px;border-radius:10px}
+.top{position:sticky;top:0;background:var(--bg);display:flex;gap:12px;align-items:center;padding:calc(14px + env(safe-area-inset-top)) 16px 12px;border-bottom:1px solid var(--line);z-index:2}
+.top .foto{width:46px;height:46px;border-radius:14px;font-size:16px}
+.top h1{font-size:18px;line-height:1.2}
+.top span{font-size:13px;color:var(--muted)}
+main{padding:14px 16px 40px;display:flex;flex-direction:column;gap:12px}
+.banner{background:var(--ink);color:#fff;border-radius:16px;padding:16px}
+.banner h2{font-size:18px}
+.banner p{margin:6px 0 12px;font-size:14px;line-height:1.5;color:#C9D2CC}
+.banner p:last-child{margin-bottom:0}
+.banner .btn{background:#fff;color:var(--ink)}
+.aviso{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;overflow-wrap:anywhere}
+.aviso time{font-size:12px;color:var(--muted)}
+.aviso p{margin:6px 0 0;font-size:16px;line-height:1.5;white-space:pre-wrap}
+.aviso img{width:100%;border-radius:12px;margin-top:10px;display:block}
+.aviso audio{width:100%;margin-top:10px}
+.aviso .btn{margin-top:10px;background:var(--card);color:var(--green);border:1px solid var(--line2)}
+.vazio{text-align:center;color:var(--muted);padding:32px 12px;line-height:1.5}
+.sair{background:none;border:0;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:12px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="vazio">Carregando…</div></div>
+<script>
+const SUPA = 'https://xokoveceyyokqdyknagn.supabase.co', KEY = 'sb_publishable_lJeBkqPegtTXHK3YL41fcw_8adFvYk-';
+const $app = document.getElementById('app');
+const Q = new URLSearchParams(location.search);
+const guarda = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
+const g = (Q.get('g') || guarda.get('lanc-ultimo') || '').toLowerCase();
+let token = /^[a-f0-9]{64}$/.test(Q.get('t') || '') ? Q.get('t') : guarda.get('lanc-' + g);
+const ua = navigator.userAgent;
+const iOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const dentroDeApp = /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview|Line\//i.test(ua);
+const instalado = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+const temPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const BASE = location.origin + location.pathname.replace(/[^/]*$/, '');
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const linkify = (s) => esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+const foto = (l) => l.photo_url ? `<img class="foto" src="${esc(l.photo_url)}" alt="">` : '<div class="foto">CC</div>';
+const quando = (d) => new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+async function rpc(fn, body) {
+  const r = await fetch(`${SUPA}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { 'content-type': 'application/json', apikey: KEY }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error(fn + ' ' + r.status);
+  const t = await r.text(); return t ? JSON.parse(t) : null;
+}
+const simples = (t, b) => { $app.innerHTML = `<div class="entrada"><div class="foto">CC</div><h1>${esc(t)}</h1><p>${esc(b)}</p></div>`; };
+
+// ---------- ENTRADA ----------
+async function telaEntrada() {
+  const l = await rpc('lanc_info', { p_slug: g });
+  if (!l) return simples('Convite não encontrado', 'Confira se o link está completo e abra de novo.');
+  document.title = l.name;
+  $app.innerHTML = `<div class="entrada">${foto(l)}<h1>${esc(l.name)}</h1>${l.description ? `<p>${esc(l.description)}</p>` : ''}
+    ${l.fechado ? '<p><b>As entradas para esse lançamento já encerraram.</b></p>' : `
+    <form id="f"><div><label for="nm">Seu nome</label><input id="nm" autocomplete="given-name" maxlength="60" required></div>
+      <div><label for="em">Seu melhor e-mail</label><input id="em" type="email" autocomplete="email" maxlength="200" required></div>
+      <div id="er" role="alert"></div><button class="btn" id="bt">Entrar no canal</button></form>
+    <p class="small">Só o Caio publica aqui. Ninguém vê seu nome nem seu e-mail. Ao entrar, você aceita receber os avisos desse lançamento e pode sair quando quiser.</p>`}</div>`;
+  const f = document.getElementById('f'); if (!f) return;
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    const bt = document.getElementById('bt'), er = document.getElementById('er');
+    bt.disabled = true; er.innerHTML = '';
+    const utm = {}; ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach((k) => { if (Q.get(k)) utm[k] = Q.get(k); });
+    try {
+      const r = await rpc('lanc_entrar', { p_slug: g, p_nome: document.getElementById('nm').value, p_email: document.getElementById('em').value, p_utm: utm });
+      if (r.erro) { er.innerHTML = `<div class="err">${esc(r.erro)}</div>`; bt.disabled = false; return; }
+      token = r.token; await telaCanal();
+    } catch { er.innerHTML = '<div class="err">Sem conexão agora. Tente de novo.</div>'; bt.disabled = false; }
+  };
+}
+
+// ---------- CANAL ----------
+async function subAtual() {
+  if (!temPush || Notification.permission !== 'granted') return null;
+  const reg = await navigator.serviceWorker.getRegistration(BASE); return reg ? reg.pushManager.getSubscription() : null;
+}
+const salvarSub = (s) => { const j = s.toJSON(); return rpc('lanc_push', { p_token: token, p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth }); };
+function banner() {
+  if (dentroDeApp) {
+    const alvo = `${location.host}${location.pathname}?g=${g}&t=${token}`;
+    return `<div class="banner"><h2>Falta um passo pra não perder nada</h2>${iOS
+      ? '<p>Toque nos três pontinhos no canto da tela e em <b>Abrir no navegador</b>. Você já entra direto e ativa os avisos por lá.</p>'
+      : `<p>Abra no navegador pra receber os avisos no celular. Você já entra direto.</p><a class="btn" href="intent://${esc(alvo)}#Intent;scheme=https;action=android.intent.action.VIEW;end">Abrir no navegador</a>`}</div>`;
+  }
+  if (iOS && !instalado) return '<div class="banner"><h2>Receba os avisos no iPhone</h2><p>1. Toque em <b>Compartilhar</b>, o quadrado com a seta.<br>2. Toque em <b>Adicionar à Tela de Início</b>.<br>3. Abra pelo ícone novo e ative os avisos.</p></div>';
+  if (!temPush) return '';
+  if (Notification.permission === 'denied') return '<div class="banner"><h2>Seus avisos estão bloqueados</h2><p>Libere as notificações desse site nos ajustes do celular pra saber quando o Caio publicar.</p></div>';
+  return '<div class="banner"><h2>Ative os avisos</h2><p>Você recebe no celular assim que o Caio publicar.</p><button class="btn" id="ativar">Ativar avisos</button></div>';
+}
+function midia(p) {
+  if (!p.media_url) return '';
+  const t = p.media_type || '', u = esc(p.media_url);
+  if (t.startsWith('image/')) return `<img src="${u}" alt="" loading="lazy">`;
+  if (t.startsWith('audio/')) return `<audio controls preload="none" src="${u}"></audio>`;
+  return `<a class="btn" href="${u}" target="_blank" rel="noopener">Abrir ${esc(p.media_name || 'arquivo')}</a>`;
+}
+let chave = '';
+async function telaCanal() {
+  const l = await rpc('lanc_feed', { p_token: token });
+  if (!l || l.slug !== g) { token = null; guarda.set('lanc-' + g, null); return telaEntrada(); }
+  guarda.set('lanc-' + g, token); guarda.set('lanc-ultimo', g);
+  document.title = l.name;
+  // O endereço só carrega o acesso quando a pessoa ainda precisa trocar de navegador ou instalar.
+  const leva = (dentroDeApp || iOS) && !instalado;
+  history.replaceState(null, '', `?g=${g}${leva ? '&t=' + token : ''}`);
+  if (!document.querySelector('link[rel=manifest]')) {
+    const m = document.createElement('link'); m.rel = 'manifest';
+    m.href = `${SUPA}/functions/v1/lancamento?g=${g}&t=${token}&base=${encodeURIComponent(BASE)}`; document.head.appendChild(m);
+  }
+  const sub = await subAtual().catch(() => null);
+  if (sub) salvarSub(sub).catch(() => {});
+  const nova = JSON.stringify([l, !!sub]); if (nova === chave) return;
+  if ([...document.querySelectorAll('audio')].some((a) => !a.paused)) return;
+  chave = nova;
+  $app.innerHTML = `<header class="top">${foto(l)}<div><h1>${esc(l.name)}</h1><span>Só o Caio publica aqui</span></div></header>
+    <main>${sub ? '' : banner()}
+    ${l.posts.length ? l.posts.map((p) => `<article class="aviso"><time>${quando(p.created_at)}</time>${p.body ? `<p>${linkify(p.body)}</p>` : ''}${midia(p)}</article>`).join('')
+      : '<div class="vazio">Você está dentro. O primeiro aviso aparece aqui.</div>'}
+    <button class="sair" id="sair">Sair desse canal</button></main>`;
+  const at = document.getElementById('ativar'); if (at) at.onclick = async () => {
+    at.disabled = true;
+    try {
+      if (await Notification.requestPermission() === 'granted') {
+        const reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+        const k = await rpc('vapid_publica', {});
+        const b = atob((k + '='.repeat((4 - k.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/'));
+        const s = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(b, (c) => c.charCodeAt(0)) });
+        if (!await salvarSub(s)) throw new Error('push');
+      }
+      chave = ''; await telaCanal();
+    } catch { at.disabled = false; at.textContent = 'Não deu. Tentar de novo'; }
+  };
+  document.getElementById('sair').onclick = async () => {
+    if (!confirm('Sair do canal e parar de receber os avisos?')) return;
+    try { await rpc('lanc_sair', { p_token: token }); } catch { return alert('Sem conexão agora. Tente de novo.'); }
+    guarda.set('lanc-' + g, null); guarda.set('lanc-ultimo', null); token = null; simples('Você saiu do canal', 'Não vai receber mais avisos daqui.');
+  };
+}
+const atualizar = () => { if (token && !document.hidden) telaCanal().catch(() => {}); };
+document.addEventListener('visibilitychange', atualizar);
+setInterval(atualizar, 120000);
+if (!/^[a-z0-9-]{2,60}$/.test(g)) simples('Abra pelo link do convite', 'Use o link que você recebeu para entrar no canal.');
+else (token ? telaCanal() : telaEntrada()).catch(() => simples('Sem conexão', 'Confira a internet e abra de novo.'));
+</script>
+</body>
+</html>
