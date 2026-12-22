@@ -109,7 +109,7 @@ const HUBFI_URL = 'https://hubfie.com/hub';
 const sb = supabase.createClient(SUPA_URL, SUPA_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 
 const $app = document.getElementById('app');
-const S = { user: null, profile: null, admin: false, comms: null, filter: 'tudo', chatSub: null, liked: {}, calc: { com: '60', qtd: '2', cpa: '35', cambio: '5.40' } };
+const S = { user: null, profile: null, admin: false, comms: null, chatSub: null, liked: {}, calc: { com: '60', qtd: '2', cpa: '35', cambio: '5.40' } };
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const linkify = (s) => esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
@@ -160,7 +160,7 @@ function telaEntrar(modo = 'entrar', aviso = '') {
       <div><div class="small" style="margin:0">Comunidade</div><div class="gk" style="font-weight:700;font-size:18px">Caio Calderaro</div></div>
     </div>
     <h1 class="gk" style="margin:44px 0 0;font-size:32px;line-height:1.12;letter-spacing:-.5px">${nova ? 'Criar uma senha nova' : 'Aqui é onde eu falo com você.'}</h1>
-    <p style="margin:12px 0 0;font-size:16px;line-height:1.5;color:var(--soft)">${nova ? 'Confirme com o CPF que você usou na compra.' : 'Aviso, áudio e live saem primeiro aqui. Sem garimpar recado no meio de 300 mensagens de grupo.'}</p>
+    <p style="margin:12px 0 0;font-size:16px;line-height:1.5;color:var(--soft)">${nova ? 'Confirme com o CPF que você usou na compra.' : 'Meu recado chega direto pra você. Sem garimpar no meio de 300 mensagens de grupo.'}</p>
     <form class="form" id="fe" style="margin-top:28px">
       ${criar ? `<div><label class="l" for="nm">Seu nome</label><input class="f" id="nm" autocomplete="name" required maxlength="60"></div>` : ''}
       <div><label class="l" for="em">${criar ? 'Seu e-mail (o da compra, se for aluno)' : 'E-mail'}</label><input class="f" id="em" type="email" autocomplete="email" required></div>
@@ -275,7 +275,7 @@ function midia(p) {
 function cardPost(p, detalhe) {
   const live = p.kind === 'live' && p.live_at ? `<div class="msg ok" style="margin-top:10px">Ao vivo ${esc(new Date(p.live_at).toLocaleString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))}</div>` : '';
   return `<article class="card post">
-    <div class="meta"><span class="tag t-${esc(p.kind)}">${KIND[p.kind] || 'Post'}</span>${p.pinned ? '<span class="tag" style="background:#EFEFEA;color:var(--soft)">Fixado</span>' : ''}<span>${quando(p.created_at)}</span>
+    <div class="meta">${!p.community_id && p.kind !== 'gratis' ? '' : `<span class="tag t-${esc(p.kind)}">${KIND[p.kind] || 'Post'}</span>`}${p.pinned ? '<span class="tag" style="background:#EFEFEA;color:var(--soft)">Fixado</span>' : ''}<span>${quando(p.created_at)}</span>
       ${S.admin ? `<button class="act" style="margin-left:auto;padding:2px 4px" data-delpost="${p.id}">Apagar</button>` : ''}</div>
     ${p.title ? `<h2>${esc(p.title)}</h2>` : '<div style="height:8px"></div>'}
     ${p.body ? `<p>${linkify(p.body)}</p>` : ''}
@@ -303,21 +303,19 @@ function ligarPosts(recarregar) {
 // ---------- CANAL ----------
 async function telaCanal() {
   const ativo = await pushAtivo();
-  const chips = [['tudo', 'Tudo'], ['aviso', 'Avisos'], ['audio', 'Áudios'], ['live', 'Lives']];
   $app.innerHTML = `
   <header class="top"><div class="logo">CC</div><div><div class="k">Comunidade Caio Calderaro</div><h1>Canal do Caio</h1><div class="s">Só eu posto aqui. Você comenta.</div></div>
     ${S.admin ? `<a class="iconbtn" href="#/postar" aria-label="Novo post">${ico.plus}</a>` : `<button class="iconbtn" id="sair" aria-label="Sair">${ico.out}</button>`}</header>
-  <div class="chips">${chips.map(([id, l]) => `<button class="chip ${S.filter === id ? 'on' : ''}" data-f="${id}">${l}</button>`).join('')}</div>
   <main id="lista">
     ${ativo ? '' : `<div class="banner">${ico.bell}<p>Ativa a notificação pra receber meus avisos na hora.</p><button id="push">Ativar</button></div>`}
     <div class="loading">Carregando…</div></main>${tabs('canal')}`;
   const sair = document.getElementById('sair'); if (sair) sair.onclick = sairConta;
   const pb = document.getElementById('push'); if (pb) pb.onclick = ativarPush;
-  $app.querySelectorAll('[data-f]').forEach((b) => b.onclick = () => { S.filter = b.dataset.f; telaCanal(); });
-  let q = sb.from('posts').select('*').is('community_id', null).in('kind', S.filter === 'tudo' ? ['aviso', 'audio', 'live'] : [S.filter]);
+  let q = sb.from('posts').select('*').is('community_id', null).in('kind', ['aviso', 'audio', 'live']);
   const posts = await buscarPosts(q);
   const lista = document.getElementById('lista'); if (!lista) return;
-  lista.querySelector('.loading').outerHTML = posts.length ? posts.map((p) => cardPost(p)).join('') : '<div class="empty">Nada por aqui ainda.</div>';
+  const ld = lista.querySelector('.loading'); if (!ld) return;
+  ld.outerHTML = posts.length ? posts.map((p) => cardPost(p)).join('') : '<div class="empty">Nada por aqui ainda.</div>';
   ligarPosts(telaCanal);
 }
 
@@ -340,7 +338,7 @@ async function telaPost(id) {
   document.getElementById('fc').onsubmit = async (e) => {
     e.preventDefault(); const t = document.getElementById('ct').value.trim(); if (!t) return;
     const { error } = await sb.from('post_comments').insert({ post_id: id, user_id: S.user.id, body: t });
-    if (error) { document.getElementById('cm').innerHTML = '<div class="msg err">Não deu para comentar aqui.</div>'; return; }
+    if (error) { document.getElementById('cm').innerHTML = `<div class="msg err">${error.hint === 'trava_golpe' ? esc(error.message) : 'Não deu para comentar aqui.'}</div>`; return; }
     telaPost(id);
   };
 }
@@ -348,21 +346,22 @@ let _staff = null;
 async function staffIds() { if (_staff) return _staff; const { data } = await sb.rpc('staff_ids'); _staff = data || []; return _staff; }
 
 // ---------- COMUNIDADES ----------
+const sigla = (c) => c.aberta ? 'CC' : c.name.slice(0, 3).toUpperCase();
 async function telaComunidades() {
-  $app.innerHTML = `<header class="top"><div><div class="k">Comunidade Caio Calderaro</div><h1>Comunidades</h1><div class="s">Uma pra cada treinamento. Entra quem comprou.</div></div><button class="iconbtn" id="sair" aria-label="Sair">${ico.out}</button></header><main id="lista"><div class="loading">Carregando…</div></main>${tabs('comunidades')}`;
+  $app.innerHTML = `<header class="top"><div><div class="k">Comunidade Caio Calderaro</div><h1>Comunidades</h1><div class="s">O grupo de toda a base e as turmas de cada treinamento.</div></div><button class="iconbtn" id="sair" aria-label="Sair">${ico.out}</button></header><main id="lista"><div class="loading">Carregando…</div></main>${tabs('comunidades')}`;
   document.getElementById('sair').onclick = sairConta;
   const comms = await carregarComunidades(true);
   const pill = { liberada: '<span class="pill ok">Liberada pra você</span>', precisa_cpf: '<span class="pill cpf">Confirme seu CPF pra liberar</span>', bloqueada: '' };
   document.getElementById('lista').innerHTML = comms.map((c) => `
-    <a class="card comm" style="text-decoration:none" href="#/c/${esc(c.id)}/conversa"><span class="av">${esc(c.name.slice(0, 3).toUpperCase())}</span>
-      <span><b>${esc(c.name)}</b><span>${esc(c.description || '')}</span><br>${pill[c.situacao] || `<span class="pill no">Só pra quem tem ${esc(c.name)}</span>`}</span></a>`).join('')
+    <a class="card comm" style="text-decoration:none" href="#/c/${esc(c.id)}/conversa"><span class="av"${c.aberta ? ' style="background:var(--green)"' : ''}>${esc(sigla(c))}</span>
+      <span><b>${esc(c.name)}</b><span>${esc(c.description || '')}</span><br>${c.aberta ? '<span class="pill ok">Aberto pra todo mundo</span>' : pill[c.situacao] || `<span class="pill no">Só pra quem tem ${esc(c.name)}</span>`}</span></a>`).join('')
     + `<div class="card" style="background:transparent;border-style:dashed"><b style="font-size:15px">Outros treinamentos</b><div class="small" style="margin-top:4px">As próximas comunidades aparecem aqui quando abrirem.</div></div>`;
 }
 async function telaComunidade(id, aba) {
   const comms = await carregarComunidades();
   let c = comms.find((x) => x.id === id);
   if (!c) { location.hash = '#/comunidades'; return; }
-  const head = `<header class="top"><a class="iconbtn" style="margin:0" href="#/comunidades" aria-label="Voltar">${ico.back}</a><span class="logo" style="background:var(--ink);font-size:13px">${esc(c.name.slice(0, 3).toUpperCase())}</span><div><h1>${esc(c.name)}</h1><div class="s">Comunidade dos alunos</div></div></header>`;
+  const head = `<header class="top"><a class="iconbtn" style="margin:0" href="#/comunidades" aria-label="Voltar">${ico.back}</a><span class="logo" style="background:var(--${c.aberta ? 'green' : 'ink'});font-size:13px">${esc(sigla(c))}</span><div><h1>${esc(c.name)}</h1><div class="s">${c.aberta ? 'Aberto para toda a base' : 'Comunidade dos alunos'}</div></div></header>`;
   if (c.situacao === 'bloqueada') {
     const venda = c.sales_url || (id === 'hubfi' ? HUBFI_URL : '');
     $app.innerHTML = `${head}<main><div class="card" style="text-align:center;padding:28px 20px">
@@ -410,7 +409,7 @@ async function abaConversa(id) {
     const nome = me ? 'Você' : (m.profiles?.name || nomes[m.user_id] || 'Aluno');
     if (m.deleted_at) return `<div class="bub ${me ? 'me' : ''}"><div class="tx" style="background:transparent;color:var(--muted);border-style:dashed;font-size:13px">Mensagem apagada</div></div>`;
     return `<div class="bub ${me ? 'me' : ''} ${caio && !me ? 'caio' : ''}" id="m-${m.id}"><span class="who">${esc(nome)}${caio ? '<span class="caiotag">Caio</span>' : ''} · ${quando(m.created_at)}</span><div class="tx">${linkify(m.body)}</div>
-      ${me || S.admin ? `<button class="del" data-delm="${m.id}">apagar</button>` : `<button class="del" data-rep="${m.id}">denunciar</button>`}</div>`;
+      ${me || S.admin ? `<span><button class="del" data-delm="${m.id}">apagar</button>${S.admin && !me && !caio ? ` · <button class="del" data-mudo="${m.user_id}">silenciar</button>` : ''}</span>` : `<button class="del" data-rep="${m.id}">denunciar</button>`}</div>`;
   };
   const lista = (msgs || []).reverse();
   corpo.innerHTML = `<div class="chat" id="chat">${lista.length ? lista.map(bolha).join('') : '<div class="empty">Ninguém falou nada ainda. Começa você.</div>'}</div>
@@ -419,6 +418,7 @@ async function abaConversa(id) {
   window.scrollTo(0, document.body.scrollHeight);
   const ligar = () => {
     ch.querySelectorAll('[data-delm]').forEach((b) => b.onclick = async () => { if (!confirm('Apagar essa mensagem?')) return; await sb.from('messages').update({ deleted_at: new Date().toISOString() }).eq('id', b.dataset.delm); abaConversa(id); });
+    ch.querySelectorAll('[data-mudo]').forEach((b) => b.onclick = async () => { if (!confirm('Silenciar essa pessoa? Ela continua lendo, mas não escreve mais nesse grupo.')) return; const { error } = await sb.rpc('admin_mute', { p_community: id, p_user: b.dataset.mudo, p_days: null }); toast(error ? 'Não deu para silenciar.' : 'Pessoa silenciada.'); });
     ch.querySelectorAll('[data-rep]').forEach((b) => b.onclick = async () => { const r = prompt('Por que você está denunciando essa mensagem?'); if (r === null) return; await sb.from('reports').insert({ message_id: b.dataset.rep, reporter_id: S.user.id, reason: r.slice(0, 300) }); toast('Denúncia enviada. Obrigado.'); });
   };
   ligar();
@@ -427,7 +427,7 @@ async function abaConversa(id) {
     e.preventDefault(); const inp = document.getElementById('mt'); const t = inp.value.trim(); if (!t) return;
     inp.value = '';
     const { error } = await sb.from('messages').insert({ community_id: id, user_id: S.user.id, body: t });
-    if (error) { toast('Não deu para enviar.'); inp.value = t; }
+    if (error) { toast(error.hint === 'trava_golpe' ? error.message : 'Não deu para enviar.'); inp.value = t; }
   };
   S.chatSub = sb.channel('chat-' + id).on('postgres_changes', { event: '*', schema: 'public', table: 'messages', filter: `community_id=eq.${id}` }, async (ev) => {
     const m = ev.new;
@@ -477,26 +477,27 @@ async function telaPostar(params) {
   if (!S.admin) { location.hash = '#/canal'; return; }
   const comms = await carregarComunidades();
   const st = { kind: params.get('k') || 'aviso', aud: params.get('c') || '' };
-  const kinds = [['aviso', 'Aviso'], ['audio', 'Áudio'], ['live', 'Live'], ['material', 'Material'], ['gratis', 'Grátis']];
+  const acerta = () => { if (st.kind === 'material' && !st.aud) st.aud = comms[0]?.id || ''; };
+  acerta();
+  const kinds = [['aviso', 'Recado'], ['material', 'Material'], ['gratis', 'Grátis']];
   const render = () => {
     $app.innerHTML = `<header class="top"><a class="iconbtn" style="margin:0" href="#/canal" aria-label="Voltar">${ico.back}</a><div><h1>Novo post</h1><div class="s">Só você vê essa tela, Caio</div></div></header>
     <main><form class="form" id="fp">
       <div><label class="l">O que vai postar?</label><div class="seg">${kinds.map(([k, l]) => `<button type="button" class="chip ${st.kind === k ? 'on' : ''}" data-k="${k}">${l}</button>`).join('')}</div></div>
       <div><label class="l" for="ti">Título</label><input class="f" id="ti" maxlength="140" placeholder="O recado em uma linha"></div>
       <div><label class="l" for="tx">Texto</label><textarea class="f" id="tx" rows="5" placeholder="Escreve o recado…"></textarea></div>
-      ${st.kind === 'live' ? `<div><label class="l" for="lv">Dia e hora da live</label><input class="f" id="lv" type="datetime-local"></div>` : ''}
-      <div><label class="l" for="ar">${st.kind === 'audio' ? 'Arquivo de áudio' : 'Arquivo (imagem, áudio ou PDF), opcional'}</label><input class="f" id="ar" type="file" accept="${st.kind === 'audio' ? 'audio/*' : 'image/*,audio/*,application/pdf'}"></div>
+      <div><label class="l" for="ar">Arquivo (imagem ou PDF), opcional</label><input class="f" id="ar" type="file" accept="image/*,application/pdf"></div>
       <div><label class="l">Pra quem?</label><div class="form" style="gap:8px">
         ${st.kind === 'gratis' ? '<div class="small">Conteúdo grátis aparece pra todo mundo, na aba Grátis.</div>' : `
-        <label class="check"><input type="radio" name="aud" value="" ${st.aud === '' ? 'checked' : ''}><span><b style="font-size:15px">Todo mundo</b><br><span class="small">Vai pro Canal do Caio. Aluno ou não.</span></span></label>
-        ${comms.map((c) => `<label class="check"><input type="radio" name="aud" value="${esc(c.id)}" ${st.aud === c.id ? 'checked' : ''}><span><b style="font-size:15px">Comunidade ${esc(c.name)}</b><br><span class="small">Só quem tem ${esc(c.name)}</span></span></label>`).join('')}`}
+        ${st.kind === 'material' ? '' : `<label class="check"><input type="radio" name="aud" value="" ${st.aud === '' ? 'checked' : ''}><span><b style="font-size:15px">Canal do Caio</b><br><span class="small">Todo mundo vê, aluno ou não.</span></span></label>`}
+        ${comms.map((c) => `<label class="check"><input type="radio" name="aud" value="${esc(c.id)}" ${st.aud === c.id ? 'checked' : ''}><span><b style="font-size:15px">${esc(c.name)}</b><br><span class="small">${c.aberta ? 'Toda a base' : 'Só quem tem ' + esc(c.name)}</span></span></label>`).join('')}`}
       </div></div>
       <label class="check"><input type="checkbox" id="fx"><span><b style="font-size:15px">Fixar no topo</b></span></label>
       <label class="check"><input type="checkbox" id="nt" checked><span><b style="font-size:15px">Enviar notificação</b><br><span class="small">Chega no celular de quem ativou</span></span></label>
       <div id="pm"></div>
       <button class="btn" id="pb">Postar</button>
     </form></main>`;
-    $app.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => { st.kind = b.dataset.k; render(); });
+    $app.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => { st.kind = b.dataset.k; acerta(); render(); });
     $app.querySelectorAll('input[name=aud]').forEach((r) => r.onchange = () => { st.aud = r.value; });
     document.getElementById('fp').onsubmit = publicar;
   };
@@ -515,15 +516,19 @@ async function telaPostar(params) {
       if (error) { pm.innerHTML = '<div class="msg err">Não deu para subir o arquivo.</div>'; pb.disabled = false; pb.textContent = 'Postar'; return; }
       media_url = sb.storage.from('midia').getPublicUrl(path).data.publicUrl;
     }
-    const lv = document.getElementById('lv');
     const row = { kind: st.kind, title: title || null, body: body || null, media_url, pinned: document.getElementById('fx').checked, author_id: S.user.id,
-      community_id: st.kind === 'gratis' ? null : (st.aud || null), live_at: lv && lv.value ? new Date(lv.value).toISOString() : null };
+      community_id: st.kind === 'gratis' ? null : (st.aud || null) };
     const { data: post, error } = await sb.from('posts').insert(row).select('id').single();
     if (error) { pm.innerHTML = '<div class="msg err">Não deu para postar.</div>'; pb.disabled = false; pb.textContent = 'Postar'; return; }
     let aviso = 'Postado.';
     if (document.getElementById('nt').checked) {
-      const { data: r } = await sb.functions.invoke('send-push', { body: { post_id: post.id } });
-      aviso = `Postado. Notificação enviada pra ${r?.sent ?? 0} celular(es).`;
+      let total = 0, depois = null, falhou = false;
+      do {
+        const { data, error } = await sb.functions.invoke('send-push', { body: { post_id: post.id, depois } });
+        if (error || data?.error) { falhou = true; break; }
+        total += data.sent; depois = data.proximo;
+      } while (depois);
+      aviso = falhou ? `Postado, mas a notificação parou em ${total}.` : `Postado. Notificação enviada para ${total}.`;
     }
     toast(aviso);
     location.hash = row.kind === 'gratis' ? '#/gratis' : row.community_id ? `#/c/${row.community_id}/${row.kind === 'material' ? 'materiais' : 'avisos'}` : '#/canal';
