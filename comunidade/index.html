@@ -30,6 +30,20 @@ button{font-family:inherit}
 .iconbtn{margin-left:auto;width:42px;height:42px;border-radius:12px;border:1px solid var(--line2);background:var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink);text-decoration:none;flex:none}
 main{flex:1;padding:4px 16px 110px;display:flex;flex-direction:column;gap:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.tabs a{position:relative}
+.bola{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#C2331F;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;box-sizing:border-box}
+.comm .bola{position:static;display:inline-block;margin-left:6px;vertical-align:middle}
+.subtabs button{position:relative}.subtabs .bola{top:-2px;left:auto;right:0;min-width:16px;height:16px;line-height:16px;font-size:10px;padding:0 4px}
+.op{position:relative;display:flex;justify-content:space-between;gap:12px;width:100%;margin-top:8px;padding:12px 14px;border:1px solid var(--line2);border-radius:12px;background:var(--card);color:var(--ink);font-size:15px;text-align:left;cursor:pointer;overflow:hidden}
+.op i{position:absolute;inset:0 auto 0 0;background:#DDEDE4}
+.op span{position:relative}.op.meu{border-color:var(--green);font-weight:600}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.num b{display:block;font-family:'Space Grotesk',sans-serif;font-size:30px;line-height:1.1}
+.sem{display:grid;grid-template-columns:56px 1fr 40px;align-items:center;gap:10px;margin-top:10px;font-size:14px}
+.sem .tr{height:12px}.sem .tr i{display:block;height:100%;min-width:2px;background:var(--green);border-radius:0 4px 4px 0}.sem b{text-align:right}
+.passo{display:flex;align-items:center;gap:10px;padding:10px 0;text-decoration:none;color:var(--ink);font-size:15px;background:none;border:0;width:100%;text-align:left;cursor:pointer}
+.passo em{width:24px;height:24px;flex:none;border-radius:50%;border:2px solid var(--line2);box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px}
+.passo.ok{color:var(--muted)}.passo.ok em{background:var(--green);border-color:var(--green);color:#fff}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:0 16px 8px;scrollbar-width:none}
 .chip{border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}
 .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -109,7 +123,7 @@ const HUBFI_URL = 'https://hubfie.com/hub';
 const sb = supabase.createClient(SUPA_URL, SUPA_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 
 const $app = document.getElementById('app');
-const S = { user: null, profile: null, admin: false, comms: null, chatSub: null, liked: {}, calc: { com: '60', qtd: '2', cpa: '35', cambio: '5.40' } };
+const S = { nl: {}, user: null, profile: null, admin: false, comms: null, chatSub: null, liked: {}, calc: { com: '60', qtd: '2', cpa: '35', cambio: '5.40' } };
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const linkify = (s) => esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
@@ -124,8 +138,10 @@ function quando(d) {
   return t.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
 }
 function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
-const KIND = { aviso: 'Aviso', audio: 'Áudio', live: 'Live', material: 'Material', gratis: 'Grátis' };
+const KIND = { aviso: 'Aviso', audio: 'Áudio', live: 'Live', material: 'Material', gratis: 'Grátis', enquete: 'Enquete' };
+const FEITOS = ['Pesquisei produto', 'Criei página', 'Subi campanha', 'Ajustei campanha', 'Assisti aula', 'Fiz venda'];
 const ico = {
+  graf: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20v-6M12 20V4M19 20v-10"/></svg>',
   foguete: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15l-3-3c1-4 4-9 12-9 0 8-5 11-9 12z"/><path d="M9 12H5l2-4h4M12 15v4l4-2v-4"/><path d="M6 16c-2 1-3 5-3 5s4-1 5-3"/></svg>',
   bell: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
   plus: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
@@ -139,11 +155,16 @@ const ico = {
   gift: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>'
 };
 
+const soma = (pre) => Object.entries(S.nl).reduce((t, [k, n]) => t + (k.startsWith(pre) ? n : 0), 0);
+const bola = (n) => n ? `<span class="bola" aria-label="${n} não lidos">${n > 99 ? '99+' : n}</span>` : '';
+async function pulso() { const { data } = await sb.rpc('pulso'); if (data) { S.nl = data; pintar(); } }
+function pintar() { document.querySelectorAll('[data-b]').forEach((e) => { e.innerHTML = bola(soma(e.dataset.b)); }); }
+function lido(area) { if (document.hidden) return; delete S.nl[area]; pintar(); return sb.rpc('marcar_lido', { p_area: area }); }
 function tabs(cur) {
   return `<nav class="tabs"><div class="in">
-    <a href="#/canal" class="${cur === 'canal' ? 'on' : ''}">${ico.canal}Canal do Caio</a>
-    <a href="#/comunidades" class="${cur === 'comunidades' ? 'on' : ''}">${ico.comm}Comunidades</a>
-    <a href="#/gratis" class="${cur === 'gratis' ? 'on' : ''}">${ico.gift}Grátis</a>
+    <a href="#/canal" class="${cur === 'canal' ? 'on' : ''}">${ico.canal}Canal do Caio<span data-b="canal">${bola(soma('canal'))}</span></a>
+    <a href="#/comunidades" class="${cur === 'comunidades' ? 'on' : ''}">${ico.comm}Comunidades<span data-b="c:">${bola(soma('c:'))}</span></a>
+    <a href="#/gratis" class="${cur === 'gratis' ? 'on' : ''}">${ico.gift}Grátis<span data-b="gratis">${bola(soma('gratis'))}</span></a>
     ${S.admin ? `<a href="#/lancamentos" class="${cur === 'lancamentos' ? 'on' : ''}">${ico.foguete}Lançamentos</a>` : ''}
   </div></nav>`;
 }
@@ -259,6 +280,8 @@ async function buscarPosts(q) {
     sb.from('post_likes').select('post_id,user_id').in('post_id', ids),
     sb.from('post_comments').select('post_id').in('post_id', ids).is('deleted_at', null)
   ]);
+  const enq = posts.filter((p) => p.kind === 'enquete').map((p) => p.id);
+  if (enq.length) { const { data: v } = await sb.rpc('enquetes', { p_ids: enq }); posts.forEach((p) => { p.enq = (v || []).find((x) => x.post_id === p.id); }); }
   posts.forEach((p) => {
     const l = (likes || []).filter((x) => x.post_id === p.id);
     p.nlikes = l.length; p.liked = l.some((x) => x.user_id === S.user.id);
@@ -272,6 +295,14 @@ function midia(p) {
   if (/\.(png|jpe?g|webp|gif)(\?|$)/i.test(p.media_url)) return `<img src="${esc(p.media_url)}" alt="" loading="lazy">`;
   return `<a class="btn ghost" style="margin-top:12px;height:44px;font-size:15px" href="${esc(p.media_url)}" target="_blank" rel="noopener">Abrir material</a>`;
 }
+function enquete(p) {
+  if (p.kind !== 'enquete') return '';
+  const e = p.enq || { total: 0 }, t = Number(e.total) || 0;
+  return `<div>${(p.poll_options || []).map((o, i) => {
+    const pc = e.votos ? Math.round(100 * e.votos[i] / (t || 1)) : 0;
+    return `<button class="op ${e.meu === i + 1 ? 'meu' : ''}" data-voto="${p.id}" data-op="${i + 1}" aria-pressed="${e.meu === i + 1}">${e.votos ? `<i style="width:${pc}%"></i>` : ''}<span>${esc(o)}</span>${e.votos ? `<span>${pc}%</span>` : ''}</button>`; }).join('')}
+    <div class="small" style="margin-top:8px">${t} ${t === 1 ? 'voto' : 'votos'}${e.meu ? ' · Toque em outra opção para trocar.' : ' · Vote para ver o resultado.'}</div></div>`;
+}
 function cardPost(p, detalhe) {
   const live = p.kind === 'live' && p.live_at ? `<div class="msg ok" style="margin-top:10px">Ao vivo ${esc(new Date(p.live_at).toLocaleString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))}</div>` : '';
   return `<article class="card post">
@@ -279,7 +310,7 @@ function cardPost(p, detalhe) {
       ${S.admin ? `<button class="act" style="margin-left:auto;padding:2px 4px" data-delpost="${p.id}">Apagar</button>` : ''}</div>
     ${p.title ? `<h2>${esc(p.title)}</h2>` : '<div style="height:8px"></div>'}
     ${p.body ? `<p>${linkify(p.body)}</p>` : ''}
-    ${live}${midia(p)}
+    ${live}${enquete(p)}${midia(p)}
     <div class="acts">
       <button class="act ${p.liked ? 'on' : ''}" data-like="${p.id}">${ico.heart(p.liked)} ${p.nlikes || ''} Curtir</button>
       ${detalhe ? '' : `<a class="act" href="#/post/${p.id}">${ico.chat} ${p.ncom || ''} Comentar</a>`}
@@ -287,6 +318,12 @@ function cardPost(p, detalhe) {
   </article>`;
 }
 function ligarPosts(recarregar) {
+  $app.querySelectorAll('[data-voto]').forEach((b) => b.onclick = async () => {
+    b.disabled = true;
+    const { error } = await sb.rpc('votar', { p_post: b.dataset.voto, p_opcao: Number(b.dataset.op) });
+    if (error) toast('Não deu para votar.');
+    recarregar();
+  });
   $app.querySelectorAll('[data-like]').forEach((b) => b.onclick = async () => {
     const id = b.dataset.like, on = b.classList.contains('on');
     b.disabled = true;
@@ -301,22 +338,36 @@ function ligarPosts(recarregar) {
 }
 
 // ---------- CANAL ----------
+function boasVindas(p, ativo) {
+  if (!p || S.admin || localStorage.getItem('bv-' + S.user.id)) return '';
+  const av = ativo || p.aviso, feitos = [av, p.apresentou].concat(p.tem_enquete ? [p.votou] : []);
+  if (feitos.every(Boolean)) return '';
+  const m = (ok, n) => `<em>${ok ? '✓' : n}</em>`;
+  return `<section class="card"><b class="gk" style="font-size:18px">Comece por aqui</b><button class="act" id="bv-x" style="float:right;padding:2px 4px">Dispensar</button>
+    <button class="passo ${av ? 'ok' : ''}" ${av ? 'disabled' : 'id="push"'}>${m(av, 1)}Ativar as notificações</button>
+    <a class="passo ${p.apresentou ? 'ok' : ''}" href="#/c/geral/conversa">${m(p.apresentou, 2)}Se apresentar no grupo</a>
+    ${p.tem_enquete ? `<button class="passo ${p.votou ? 'ok' : ''}" id="bv-voto">${m(p.votou, 3)}Responder a primeira enquete</button>` : ''}</section>`;
+}
 async function telaCanal() {
-  const ativo = await pushAtivo();
+  const [ativo, { data: ps }] = await Promise.all([pushAtivo(), sb.rpc('passos')]);
+  const bv = boasVindas(ps, ativo);
   $app.innerHTML = `
   <header class="top"><div class="logo">CC</div><div><div class="k">Comunidade Caio Calderaro</div><h1>Canal do Caio</h1><div class="s">Só eu posto aqui. Você comenta.</div></div>
-    ${S.admin ? `<a class="iconbtn" href="#/postar" aria-label="Novo post">${ico.plus}</a>` : `<button class="iconbtn" id="sair" aria-label="Sair">${ico.out}</button>`}</header>
+    ${S.admin ? `<a class="iconbtn" href="#/numeros" aria-label="Números">${ico.graf}</a><a class="iconbtn" style="margin-left:0" href="#/postar" aria-label="Novo post">${ico.plus}</a>` : `<button class="iconbtn" id="sair" aria-label="Sair">${ico.out}</button>`}</header>
   <main id="lista">
-    ${ativo ? '' : `<div class="banner">${ico.bell}<p>Ativa a notificação pra receber meus avisos na hora.</p><button id="push">Ativar</button></div>`}
+    ${bv || ativo ? bv : `<div class="banner">${ico.bell}<p>Ativa a notificação pra receber meus avisos na hora.</p><button id="push">Ativar</button></div>`}
     <div class="loading">Carregando…</div></main>${tabs('canal')}`;
   const sair = document.getElementById('sair'); if (sair) sair.onclick = sairConta;
   const pb = document.getElementById('push'); if (pb) pb.onclick = ativarPush;
-  let q = sb.from('posts').select('*').is('community_id', null).in('kind', ['aviso', 'audio', 'live']);
+  const vq = document.getElementById('bv-voto'); if (vq) vq.onclick = () => { const o = $app.querySelector('[data-voto]'); if (o) o.closest('article').scrollIntoView({ behavior: 'smooth' }); };
+  const fe = document.getElementById('bv-x'); if (fe) fe.onclick = () => { localStorage.setItem('bv-' + S.user.id, '1'); telaCanal(); };
+  let q = sb.from('posts').select('*').is('community_id', null).in('kind', ['aviso', 'audio', 'live', 'enquete']);
   const posts = await buscarPosts(q);
   const lista = document.getElementById('lista'); if (!lista) return;
   const ld = lista.querySelector('.loading'); if (!ld) return;
   ld.outerHTML = posts.length ? posts.map((p) => cardPost(p)).join('') : '<div class="empty">Nada por aqui ainda.</div>';
   ligarPosts(telaCanal);
+  lido('canal');
 }
 
 // ---------- POST + COMENTÁRIOS ----------
@@ -354,7 +405,7 @@ async function telaComunidades() {
   const pill = { liberada: '<span class="pill ok">Liberada pra você</span>', precisa_cpf: '<span class="pill cpf">Confirme seu CPF pra liberar</span>', bloqueada: '' };
   document.getElementById('lista').innerHTML = comms.map((c) => `
     <a class="card comm" style="text-decoration:none" href="#/c/${esc(c.id)}/conversa"><span class="av"${c.aberta ? ' style="background:var(--green)"' : ''}>${esc(sigla(c))}</span>
-      <span><b>${esc(c.name)}</b><span>${esc(c.description || '')}</span><br>${c.aberta ? '<span class="pill ok">Aberto pra todo mundo</span>' : pill[c.situacao] || `<span class="pill no">Só pra quem tem ${esc(c.name)}</span>`}</span></a>`).join('')
+      <span><b>${esc(c.name)}<span data-b="c:${esc(c.id)}:">${bola(soma('c:' + c.id + ':'))}</span></b><span>${esc(c.description || '')}</span><br>${c.aberta ? '<span class="pill ok">Aberto pra todo mundo</span>' : pill[c.situacao] || `<span class="pill no">Só pra quem tem ${esc(c.name)}</span>`}</span></a>`).join('')
     + `<div class="card" style="background:transparent;border-style:dashed"><b style="font-size:15px">Outros treinamentos</b><div class="small" style="margin-top:4px">As próximas comunidades aparecem aqui quando abrirem.</div></div>`;
 }
 async function telaComunidade(id, aba) {
@@ -384,17 +435,98 @@ async function telaComunidade(id, aba) {
       await carregarComunidades(true); telaComunidade(id, aba);
     }; return;
   }
-  const abas = [['conversa', 'Conversa'], ['avisos', 'Avisos'], ['materiais', 'Materiais']];
-  $app.innerHTML = `${head}<div class="subtabs">${abas.map(([a, l]) => `<button class="${aba === a ? 'on' : ''}" data-aba="${a}">${l}</button>`).join('')}</div><div id="corpo"><div class="loading">Carregando…</div></div>${tabs('comunidades')}`;
+  const abas = [['conversa', 'Conversa'], ['avisos', 'Avisos']].concat(c.aberta ? [['caixinha', 'Caixinha'], ['placar', 'Placar']] : [], [['materiais', 'Materiais']]);
+  if (!abas.some(([a]) => a === aba)) aba = 'conversa';
+  $app.innerHTML = `${head}<div class="subtabs">${abas.map(([a, l]) => `<button class="${aba === a ? 'on' : ''}" data-aba="${a}">${l}<span data-b="c:${esc(id)}:${a}">${bola(soma(`c:${id}:${a}`))}</span></button>`).join('')}</div><div id="corpo"><div class="loading">Carregando…</div></div>${tabs('comunidades')}`;
   $app.querySelectorAll('[data-aba]').forEach((b) => b.onclick = () => { location.hash = `#/c/${id}/${b.dataset.aba}`; });
   if (aba === 'conversa') return abaConversa(id);
   stopChat();
+  if (aba === 'caixinha') return abaCaixinha(id);
+  if (aba === 'placar') return abaPlacar();
   const corpo = document.getElementById('corpo');
   const q = sb.from('posts').select('*').eq('community_id', id);
   const posts = await buscarPosts(aba === 'materiais' ? q.eq('kind', 'material') : q.neq('kind', 'material'));
   corpo.innerHTML = `<main style="padding-top:12px">${S.admin ? `<a class="btn ghost" href="#/postar?c=${esc(id)}&k=${aba === 'materiais' ? 'material' : 'aviso'}">${aba === 'materiais' ? 'Adicionar material' : 'Novo aviso pra turma'}</a>` : ''}
     ${posts.length ? posts.map((p) => cardPost(p)).join('') : `<div class="empty">${aba === 'materiais' ? 'Os materiais aparecem aqui.' : 'Os avisos da turma aparecem aqui.'}</div>`}</main>`;
   ligarPosts(() => telaComunidade(id, aba));
+  lido(`c:${id}:${aba}`);
+}
+async function abaCaixinha(id) {
+  const { data, error } = await sb.rpc('perguntas', { p_community: id });
+  const corpo = document.getElementById('corpo'); if (!corpo) return;
+  if (error) { corpo.innerHTML = '<main><div class="empty">Não deu para carregar. Tente de novo.</div></main>'; return; }
+  const abertas = data.filter((q) => !q.answered_at), resp = data.filter((q) => q.answered_at);
+  const card = (q) => `<article class="card"><div class="small">${esc(q.minha ? 'Você' : q.nome || 'Aluno')} · ${quando(q.created_at)}</div>
+    <p style="margin:6px 0 0;font-size:16px;font-weight:600">${esc(q.body)}</p>
+    ${q.answer ? `<div style="margin-top:10px;padding-left:12px;border-left:3px solid var(--green)"><span class="caiotag">Caio</span><p style="margin:6px 0 0;white-space:pre-wrap">${linkify(q.answer)}</p></div>` : ''}
+    <div class="acts">${q.answered_at ? '' : `<button class="act ${q.votei ? 'on' : ''}" data-qv="${q.id}">${ico.heart(q.votei)} ${q.votos || ''} Também quero saber</button>`}
+      ${S.admin ? `<button class="act" data-qr="${q.id}">${q.answer ? 'Editar resposta' : 'Responder'}</button>` : ''}
+      ${S.admin || (q.minha && !q.answered_at) ? `<button class="act" data-qd="${q.id}">Apagar</button>` : ''}</div></article>`;
+  corpo.innerHTML = `<main style="padding-top:12px">${S.admin ? '' : `<form class="card form" id="fq"><label class="l" for="qt">Sua pergunta pro Caio</label><textarea class="f" id="qt" rows="2" maxlength="500" placeholder="O que está travando você?" required></textarea><div id="qm"></div><button class="btn">Perguntar</button></form>`}
+    ${abertas.length ? `<div class="l">Esperando resposta</div>${abertas.map(card).join('')}` : ''}
+    ${resp.length ? `<div class="l">Respondidas</div>${resp.map(card).join('')}` : ''}
+    ${data.length ? '' : `<div class="empty">${S.admin ? 'Nenhuma pergunta ainda.' : 'Nenhuma pergunta ainda. Manda a primeira.'}</div>`}</main>`;
+  const f = document.getElementById('fq');
+  if (f) f.onsubmit = async (e) => {
+    e.preventDefault(); const b = f.querySelector('.btn'); b.disabled = true;
+    const { error } = await sb.rpc('perguntar', { p_community: id, p_body: document.getElementById('qt').value });
+    if (error) { b.disabled = false; document.getElementById('qm').innerHTML = `<div class="msg err">${error.hint ? esc(error.message) : 'Não deu para enviar.'}</div>`; return; }
+    toast('Pergunta enviada. A resposta aparece aqui.'); abaCaixinha(id);
+  };
+  corpo.querySelectorAll('[data-qv]').forEach((b) => b.onclick = async () => { b.disabled = true; await sb.rpc('votar_pergunta', { p_id: b.dataset.qv }); abaCaixinha(id); });
+  corpo.querySelectorAll('[data-qd]').forEach((b) => b.onclick = async () => { if (!confirm('Apagar essa pergunta?')) return; await sb.rpc('apagar_pergunta', { p_id: b.dataset.qd }); abaCaixinha(id); });
+  corpo.querySelectorAll('[data-qr]').forEach((b) => b.onclick = () => {
+    const q = data.find((x) => x.id === b.dataset.qr), acts = b.closest('.acts');
+    acts.outerHTML = `<form class="form" style="margin-top:12px"><textarea class="f" rows="4" maxlength="4000" required aria-label="Resposta">${esc(q.answer || '')}</textarea><button class="btn">Responder</button></form>`;
+    const fr = corpo.querySelector('article form'); fr.querySelector('textarea').focus();
+    fr.onsubmit = async (e) => {
+      e.preventDefault(); const t = fr.querySelector('textarea').value.trim(); if (!t) return;
+      fr.querySelector('.btn').disabled = true;
+      const { error } = await sb.rpc('responder_pergunta', { p_id: q.id, p_resposta: t });
+      if (error) { fr.querySelector('.btn').disabled = false; return toast('Não deu para responder.'); }
+      if (!q.answer) { const { error: ep } = await sb.functions.invoke('send-push', { body: { pergunta_id: q.id } }); toast(ep ? 'Respondida, mas a notificação falhou.' : 'Respondida.'); }
+      abaCaixinha(id);
+    };
+  });
+  lido(`c:${id}:caixinha`);
+}
+async function abaPlacar() {
+  const { data: d, error } = await sb.rpc('placar');
+  const corpo = document.getElementById('corpo'); if (!corpo) return;
+  if (error || !d) { corpo.innerHTML = '<main><div class="empty">Não deu para carregar. Tente de novo.</div></main>'; return; }
+  const sem = (n) => `${n} ${n === 1 ? 'semana seguida' : 'semanas seguidas'}`;
+  corpo.innerHTML = `<main style="padding-top:12px"><form class="card form" id="fs">
+      <div><b class="gk" style="font-size:18px">O que você fez essa semana?</b><div class="small">${d.sequencia ? `Você está há ${sem(d.sequencia)}${d.meu ? '.' : '. Marque hoje para não perder.'}` : 'Marque e comece sua sequência.'}</div></div>
+      ${FEITOS.map((f, i) => `<label class="check"><input type="checkbox" name="ft" value="${i + 1}" ${d.meu?.feitos.includes(i + 1) ? 'checked' : ''}><span>${f}</span></label>`).join('')}
+      <input class="f" id="ft" maxlength="280" aria-label="Conte em uma linha" placeholder="Conte em uma linha (opcional)" value="${esc(d.meu?.body || '')}"><div id="fsm"></div>
+      <button class="btn">${d.meu ? 'Atualizar minha semana' : 'Marcar minha semana'}</button></form>
+    <div class="l">${d.total} ${d.total === 1 ? 'pessoa marcou' : 'pessoas marcaram'} nesta semana</div>
+    ${d.lista.map((x) => `<article class="card"><div style="display:flex;justify-content:space-between;gap:12px"><b>${esc(x.eu ? 'Você' : x.nome || 'Aluno')}</b><span class="small">${sem(x.seq)}</span></div><div class="small" style="margin-top:4px">${x.feitos.map((f) => FEITOS[f - 1]).join(' · ')}</div>${x.body ? `<p style="margin:8px 0 0">${esc(x.body)}</p>` : ''}</article>`).join('')}</main>`;
+  const fs = document.getElementById('fs');
+  fs.onsubmit = async (e) => {
+    e.preventDefault(); const ft = [...fs.querySelectorAll('[name=ft]:checked')].map((x) => Number(x.value)), m = document.getElementById('fsm');
+    if (!ft.length) { m.innerHTML = '<div class="msg err">Marque pelo menos uma coisa que você fez.</div>'; return; }
+    const { error } = await sb.rpc('registrar_semana', { p_feitos: ft, p_texto: document.getElementById('ft').value });
+    if (error) { m.innerHTML = `<div class="msg err">${error.hint === 'trava_golpe' ? esc(error.message) : 'Não deu para salvar.'}</div>`; return; }
+    toast('Semana marcada.'); abaPlacar();
+  };
+}
+async function telaNumeros() {
+  if (!S.admin) { location.hash = '#/canal'; return; }
+  const { data: d, error } = await sb.rpc('admin_medicao');
+  const top = `<header class="top"><a class="iconbtn" style="margin:0" href="#/canal" aria-label="Voltar">${ico.back}</a><div><h1>Números</h1><div class="s">Só você vê essa tela. Você não entra na conta.</div></div></header>`;
+  if (error || !d) { $app.innerHTML = `${top}<main><div class="empty">Não deu para carregar. Tente de novo.</div></main>${tabs('canal')}`; return; }
+  const pc = (n) => d.cadastros ? ` · ${Math.round(100 * n / d.cadastros)}% dos cadastros` : '';
+  const num = (n, t, s = '') => `<div class="card num"><b>${n}</b><div style="font-size:14px">${t}</div>${s ? `<div class="small">${s}</div>` : ''}</div>`;
+  const ws = d.semanas || [], max = Math.max(1, ...ws.map((w) => w.n));
+  const dm = (x) => x.slice(8, 10) + '/' + x.slice(5, 7);
+  $app.innerHTML = `${top}<main>
+    <div class="card num"><b style="font-size:46px">${d.semana}</b><div style="font-size:16px">abriram o app nos últimos 7 dias</div><div class="small">${d.semana_antes} nos 7 dias anteriores${pc(d.semana)}</div></div>
+    <div class="nums">${num(d.participaram, 'participaram em 7 dias', 'Votou, comentou, curtiu, perguntou ou escreveu')}${num(d.hoje, 'abriram hoje')}${num(d.push, 'com notificação ativa', pc(d.push).slice(3))}${num(d.sumidos, 'sem abrir há 14 dias')}</div>
+    <section class="card"><b class="gk" style="font-size:18px">Pessoas que abriram, por semana</b>
+      ${ws.map((w, i) => `<div class="sem"><span>${dm(w.ini)}</span><span class="tr"><i style="width:${100 * w.n / max}%"></i></span><b>${w.n}</b></div>`).join('')}
+      <div class="small" style="margin-top:10px">Cada linha começa na segunda. A primeira ainda está em andamento. ${d.desde ? `Medição desde ${dm(d.desde)}.` : ''}</div></section>
+    <div class="small">${d.cadastros} ${d.cadastros === 1 ? 'pessoa cadastrada' : 'pessoas cadastradas'} no total.</div></main>${tabs('canal')}`;
 }
 async function abaConversa(id) {
   stopChat();
@@ -415,6 +547,7 @@ async function abaConversa(id) {
   corpo.innerHTML = `<div class="chat" id="chat">${lista.length ? lista.map(bolha).join('') : '<div class="empty">Ninguém falou nada ainda. Começa você.</div>'}</div>
     <div class="composer"><form id="fm">${mudo ? '<div class="small" style="padding:10px 0">Você está sem poder mandar mensagem nessa comunidade por enquanto.</div>' : `<input class="f" id="mt" maxlength="2000" placeholder="Escreve pra turma…" autocomplete="off"><button aria-label="Enviar">${ico.send}</button>`}</form></div>`;
   const ch = document.getElementById('chat');
+  lido(`c:${id}:conversa`);
   window.scrollTo(0, document.body.scrollHeight);
   const ligar = () => {
     ch.querySelectorAll('[data-delm]').forEach((b) => b.onclick = async () => { if (!confirm('Apagar essa mensagem?')) return; await sb.from('messages').update({ deleted_at: new Date().toISOString() }).eq('id', b.dataset.delm); abaConversa(id); });
@@ -436,7 +569,7 @@ async function abaConversa(id) {
     if (document.getElementById('m-' + m.id)) return;
     if (m.user_id !== S.user.id && !nomes[m.user_id]) { const { data: p } = await sb.from('profiles').select('name').eq('id', m.user_id).maybeSingle(); nomes[m.user_id] = p?.name; }
     const vazio = ch.querySelector('.empty'); if (vazio) vazio.remove();
-    ch.insertAdjacentHTML('beforeend', bolha(m)); ligar();
+    ch.insertAdjacentHTML('beforeend', bolha(m)); ligar(); if (m.user_id !== S.user.id) lido(`c:${id}:conversa`);
     window.scrollTo(0, document.body.scrollHeight);
   }).subscribe();
 }
@@ -470,22 +603,32 @@ async function telaGratis() {
   const posts = await buscarPosts(sb.from('posts').select('*').is('community_id', null).eq('kind', 'gratis'));
   const box = document.getElementById('gratis-posts');
   if (box) { box.style.display = 'contents'; box.innerHTML = posts.map((p) => cardPost(p)).join(''); ligarPosts(telaGratis); }
+  lido('gratis');
 }
 
 // ---------- POSTAR (admin) ----------
 async function telaPostar(params) {
   if (!S.admin) { location.hash = '#/canal'; return; }
   const comms = await carregarComunidades();
-  const st = { kind: params.get('k') || 'aviso', aud: params.get('c') || '' };
+  const MODELOS = {
+    produto: { ti: 'Produto da semana: ', tx: 'Por que escolhi:\n\nPra quem serve:\n\nO que eu faria primeiro:', aud: 'geral' },
+    caixinha: { ti: 'Caixinha aberta', tx: 'Manda sua pergunta na aba Caixinha do grupo e vota nas que você também quer saber. Vou responder as mais votadas.', aud: 'geral' },
+    placar: { ti: 'Placar da semana', tx: 'Abre a aba Placar do grupo e marca o que você fez essa semana, vendendo ou não. O que conta é não parar.', aud: 'geral' }
+  };
+  const mod = MODELOS[params.get('m')];
+  const st = { kind: params.get('k') || 'aviso', aud: mod ? mod.aud : params.get('c') || '', ti: mod?.ti || '', tx: mod?.tx || '', ops: ['', ''] };
+  const guarda = () => { const v = (i) => document.getElementById(i)?.value; st.ti = v('ti') ?? st.ti; st.tx = v('tx') ?? st.tx; const o = [...$app.querySelectorAll('.opc')]; if (o.length) st.ops = o.map((x) => x.value); };
   const acerta = () => { if (st.kind === 'material' && !st.aud) st.aud = comms[0]?.id || ''; };
   acerta();
-  const kinds = [['aviso', 'Recado'], ['material', 'Material'], ['gratis', 'Grátis']];
+  const kinds = [['aviso', 'Recado'], ['enquete', 'Enquete'], ['material', 'Material'], ['gratis', 'Grátis']];
   const render = () => {
     $app.innerHTML = `<header class="top"><a class="iconbtn" style="margin:0" href="#/canal" aria-label="Voltar">${ico.back}</a><div><h1>Novo post</h1><div class="s">Só você vê essa tela, Caio</div></div></header>
     <main><form class="form" id="fp">
       <div><label class="l">O que vai postar?</label><div class="seg">${kinds.map(([k, l]) => `<button type="button" class="chip ${st.kind === k ? 'on' : ''}" data-k="${k}">${l}</button>`).join('')}</div></div>
-      <div><label class="l" for="ti">Título</label><input class="f" id="ti" maxlength="140" placeholder="O recado em uma linha"></div>
-      <div><label class="l" for="tx">Texto</label><textarea class="f" id="tx" rows="5" placeholder="Escreve o recado…"></textarea></div>
+      ${st.kind === 'aviso' ? `<div><label class="l">Modelos da semana</label><div class="seg">${[['produto', 'Seg: Produto'], ['caixinha', 'Qua: Caixinha'], ['placar', 'Sex: Placar']].map(([m, l]) => `<button type="button" class="chip" data-m="${m}">${l}</button>`).join('')}</div></div>` : ''}
+      <div><label class="l" for="ti">${st.kind === 'enquete' ? 'Pergunta' : 'Título'}</label><input class="f" id="ti" maxlength="140" value="${esc(st.ti)}" placeholder="${st.kind === 'enquete' ? 'Qual produto eu analiso na quarta?' : 'O recado em uma linha'}"></div>
+      <div><label class="l" for="tx">Texto</label><textarea class="f" id="tx" rows="5" placeholder="Escreve o recado…">${esc(st.tx)}</textarea></div>
+      ${st.kind === 'enquete' ? `<div class="form" style="gap:8px"><label class="l">Opções</label>${st.ops.map((o, i) => `<input class="f opc" maxlength="80" aria-label="Opção ${i + 1}" placeholder="Opção ${i + 1}" value="${esc(o)}">`).join('')}${st.ops.length < 6 ? '<button type="button" class="btn ghost" id="mais">Mais uma opção</button>' : ''}</div>` : ''}
       <div><label class="l" for="ar">Arquivo (imagem ou PDF), opcional</label><input class="f" id="ar" type="file" accept="image/*,application/pdf"></div>
       <div><label class="l">Pra quem?</label><div class="form" style="gap:8px">
         ${st.kind === 'gratis' ? '<div class="small">Conteúdo grátis aparece pra todo mundo, na aba Grátis.</div>' : `
@@ -497,7 +640,9 @@ async function telaPostar(params) {
       <div id="pm"></div>
       <button class="btn" id="pb">Postar</button>
     </form></main>`;
-    $app.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => { st.kind = b.dataset.k; acerta(); render(); });
+    $app.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => { guarda(); if (Object.values(MODELOS).some((m) => m.tx === st.tx && m.ti.trim() === st.ti.trim())) { st.ti = ''; st.tx = ''; } st.kind = b.dataset.k; acerta(); render(); });
+    $app.querySelectorAll('[data-m]').forEach((b) => b.onclick = () => { Object.assign(st, MODELOS[b.dataset.m]); render(); });
+    const mais = document.getElementById('mais'); if (mais) mais.onclick = () => { guarda(); st.ops.push(''); render(); $app.querySelectorAll('.opc')[st.ops.length - 1].focus(); };
     $app.querySelectorAll('input[name=aud]').forEach((r) => r.onchange = () => { st.aud = r.value; });
     document.getElementById('fp').onsubmit = publicar;
   };
@@ -507,6 +652,8 @@ async function telaPostar(params) {
     const title = document.getElementById('ti').value.trim(), body = document.getElementById('tx').value.trim();
     const file = document.getElementById('ar').files[0];
     if (!title && !body && !file) { pm.innerHTML = '<div class="msg err">Escreve alguma coisa ou anexa um arquivo.</div>'; return; }
+    guarda(); const ops = st.ops.map((o) => o.trim()).filter(Boolean);
+    if (st.kind === 'enquete' && (!title || ops.length < 2)) { pm.innerHTML = '<div class="msg err">A enquete precisa da pergunta e de pelo menos 2 opções.</div>'; return; }
     pb.disabled = true; pb.textContent = 'Postando…';
     let media_url = null;
     if (file) {
@@ -518,6 +665,7 @@ async function telaPostar(params) {
     }
     const row = { kind: st.kind, title: title || null, body: body || null, media_url, pinned: document.getElementById('fx').checked, author_id: S.user.id,
       community_id: st.kind === 'gratis' ? null : (st.aud || null) };
+    if (row.kind === 'enquete') row.poll_options = ops;
     const { data: post, error } = await sb.from('posts').insert(row).select('id').single();
     if (error) { pm.innerHTML = '<div class="msg err">Não deu para postar.</div>'; pb.disabled = false; pb.textContent = 'Postar'; return; }
     let aviso = 'Postado.';
@@ -680,7 +828,7 @@ async function telaLanc(id) {
 }
 
 // ---------- ROTAS ----------
-async function sairConta() { stopChat(); await sb.auth.signOut(); S.user = null; S.comms = null; S.admin = false; _staff = null; location.hash = '#/entrar'; telaEntrar(); }
+async function sairConta() { stopChat(); await sb.auth.signOut(); S.nl = {}; S.user = null; S.comms = null; S.admin = false; _staff = null; location.hash = '#/entrar'; telaEntrar(); }
 async function rota() {
   if (!S.user) return telaEntrar();
   const h = location.hash.replace(/^#\/?/, '');
@@ -694,6 +842,7 @@ async function rota() {
   if (parts[0] === 'lancamento' && parts[1] === 'novo') return telaFormLanc();
   if (parts[0] === 'lancamento' && parts[1]) return parts[2] === 'editar' ? telaFormLanc(parts[1]) : telaLanc(parts[1]);
   if (parts[0] === 'post' && parts[1]) return telaPost(parts[1]);
+  if (parts[0] === 'numeros') return telaNumeros();
   if (parts[0] === 'postar') return telaPostar(new URLSearchParams(qs || ''));
   return telaCanal();
 }
@@ -701,8 +850,10 @@ async function iniciar() {
   if (location.hash.startsWith('#/ativar')) return telaAtivar();
   const ok = await carregarPerfil();
   if (!ok) { telaEntrar(); return; }
-  rota();
+  rota(); pulso();
 }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.user) pulso(); });
+setInterval(() => { if (!document.hidden && S.user) pulso(); }, 120000);
 window.addEventListener('hashchange', () => { if (location.hash.startsWith('#/ativar')) telaAtivar(); else if (S.user) rota(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 iniciar();
