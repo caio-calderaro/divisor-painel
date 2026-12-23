@@ -33,7 +33,7 @@ main{flex:1;padding:4px 16px 110px;display:flex;flex-direction:column;gap:12px}
 .tabs a{position:relative}
 .bola{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#C2331F;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;box-sizing:border-box}
 .comm .bola{position:static;display:inline-block;margin-left:6px;vertical-align:middle}
-.subtabs button{position:relative}.subtabs .bola{top:-2px;left:auto;right:0;min-width:16px;height:16px;line-height:16px;font-size:10px;padding:0 4px}
+.subtabs button{position:relative}.subtabs .bola{top:0;left:auto;right:0;min-width:16px;height:16px;line-height:16px;font-size:10px;padding:0 4px}
 .op{position:relative;display:flex;justify-content:space-between;gap:12px;width:100%;margin-top:8px;padding:12px 14px;border:1px solid var(--line2);border-radius:12px;background:var(--card);color:var(--ink);font-size:15px;text-align:left;cursor:pointer;overflow:hidden}
 .op i{position:absolute;inset:0 auto 0 0;background:#DDEDE4}
 .op span{position:relative}.op.meu{border-color:var(--green);font-weight:600}
@@ -459,9 +459,9 @@ async function abaCaixinha(id) {
   const card = (q) => `<article class="card"><div class="small">${esc(q.minha ? 'Você' : q.nome || 'Aluno')} · ${quando(q.created_at)}</div>
     <p style="margin:6px 0 0;font-size:16px;font-weight:600">${esc(q.body)}</p>
     ${q.answer ? `<div style="margin-top:10px;padding-left:12px;border-left:3px solid var(--green)"><span class="caiotag">Caio</span><p style="margin:6px 0 0;white-space:pre-wrap">${linkify(q.answer)}</p></div>` : ''}
-    <div class="acts">${q.answered_at ? '' : `<button class="act ${q.votei ? 'on' : ''}" data-qv="${q.id}">${ico.heart(q.votei)} ${q.votos || ''} Também quero saber</button>`}
+    ${q.answered_at && !S.admin ? '' : `<div class="acts">${q.answered_at ? '' : `<button class="act ${q.votei ? 'on' : ''}" data-qv="${q.id}">${ico.heart(q.votei)} ${q.votos || ''} Também quero saber</button>`}
       ${S.admin ? `<button class="act" data-qr="${q.id}">${q.answer ? 'Editar resposta' : 'Responder'}</button>` : ''}
-      ${S.admin || (q.minha && !q.answered_at) ? `<button class="act" data-qd="${q.id}">Apagar</button>` : ''}</div></article>`;
+      ${S.admin || (q.minha && !q.answered_at) ? `<button class="act" data-qd="${q.id}">Apagar</button>` : ''}</div>`}</article>`;
   corpo.innerHTML = `<main style="padding-top:12px">${S.admin ? '' : `<form class="card form" id="fq"><label class="l" for="qt">Sua pergunta pro Caio</label><textarea class="f" id="qt" rows="2" maxlength="500" placeholder="O que está travando você?" required></textarea><div id="qm"></div><button class="btn">Perguntar</button></form>`}
     ${abertas.length ? `<div class="l">Esperando resposta</div>${abertas.map(card).join('')}` : ''}
     ${resp.length ? `<div class="l">Respondidas</div>${resp.map(card).join('')}` : ''}
